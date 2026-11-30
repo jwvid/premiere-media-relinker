@@ -172,7 +172,12 @@ export function matchAll(project, index, manual = new Map(), opts = {}) {
     for (const p of m.paths) names.add(splitPath(p.value).pop() || '');
     const collect = (keys, map) => {
       const out = new Map();
-      for (const k of keys) for (const f of map.get(k) || []) out.set(fileId(f), f);
+      // Keyed by folder path only: the same folder picked twice must not
+      // turn every file into a tie.
+      for (const k of keys) for (const f of map.get(k) || []) {
+        const id = f.segs.map(key).join('/');
+        if (!out.has(id)) out.set(id, f);
+      }
       return [...out.values()];
     };
     let c = collect([...names].map(key), index.byName);

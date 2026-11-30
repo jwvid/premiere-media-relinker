@@ -114,6 +114,7 @@ const T = {
   },
 }[lang];
 
+let rootSeq = 0;
 const state = {
   projectFile: null, xml: '', project: null, relevant: null,
   roots: [], files: [], index: null, matches: null, manual: new Map(),
@@ -190,7 +191,7 @@ async function loadProject(file) {
 /* ---------- step 2 ---------- */
 async function scanWithPicker() {
   const dir = await window.showDirectoryPicker({ id: 'relink-root', mode: 'read' });
-  const id = `r${state.roots.length}`;
+  const id = `r${++rootSeq}`;
   const found = [];
   let seen = 0;
   const st = $('#scanStatus');
@@ -215,7 +216,7 @@ async function scanWithPicker() {
 }
 
 function scanFromInput(fileList) {
-  const id = `r${state.roots.length}`;
+  const id = `r${++rootSeq}`;
   const found = [];
   let name = '';
   let seen = 0;
@@ -246,7 +247,14 @@ async function addFolder() {
 }
 
 function afterScan(scan) {
-  state.roots.push({ id: scan.id, name: scan.name, handle: scan.handle, abs: '', guesses: [] });
+  // The same folder picked again replaces the earlier scan instead of
+  // doubling every file (which made every proxy a tie on Windows).
+  const same = state.roots.find((r) => nkey(r.name) === nkey(scan.name) && r.seen === scan.seen);
+  if (same) {
+    state.roots = state.roots.filter((r) => r !== same);
+    state.files = state.files.filter((f) => f.root !== same.id);
+  }
+  state.roots.push({ id: scan.id, name: scan.name, handle: scan.handle, abs: '', guesses: [], seen: scan.seen });
   state.files.push(...scan.found);
   $('#scanStatus').textContent = T.scanned(scan.seen, scan.found.length);
   rematch();
@@ -277,7 +285,10 @@ function renderRoots() {
     li.append(el('strong', 'root-name', r.name));
     const label = el('label', 'field');
     label.append(el('span', null, T.rootLabel));
-    const input = Object.assign(document.createElement('input'), { type: 'text', value: r.abs, spellcheck: false, autocomplete: 'off' });
+    const input = Object.assign(document.createElement('input'), {
+      type: 'text', value: r.abs, spellcheck: false, autocomplete: 'off',
+      placeholder: onWindows ? `Z:\\…\\${r.name}  /  \\\\NAS\\…\\${r.name}` : `/Volumes/…/${r.name}`,
+    });
     input.className = 'mono';
     const note = el('p', 'note');
     const sync = () => {
@@ -290,7 +301,8 @@ function renderRoots() {
     input.addEventListener('input', () => { r.guessed = false; sync(); });
     label.append(input);
     li.append(label, note, el('p', 'hint', T.rootHint));
-    const others = r.guesses.filter((g) => g.path !== r.abs).slice(0, 3);
+    // Only paths this OS can use: a Mac path is no help on Windows.
+    const others = r.guesses.filter((g) => g.path !== r.abs && (g.style === 'win') === onWindows).slice(0, 3);
     if (others.length) {
       const box = el('div', 'chips');
       box.append(el('span', 'hint', T.other));
