@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premiere 미디어 다시 연결</title>
+<meta name="description" content="다른 PC에서 만든 Premiere Pro 프로젝트의 오프라인 미디어를 폴더에서 찾아 다시 연결합니다. 브라우저 안에서만 처리합니다.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b2a6e'/%3E%3Cpath d='M13 19l6-6M11 15l-2 2a4 4 0 0 0 6 6l2-2M21 17l2-2a4 4 0 0 0-6-6l-2 2' stroke='%239a9cff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/relinker.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">.prproj</p>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <p class="privacy"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 3 3.5v4c0 3.2 2.1 5.9 5 7 2.9-1.1 5-3.8 5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span data-t="privacy"></span></p>
+  </header>
+
+  <ol class="steps">
+    <li class="step" id="step1">
+      <h2><span class="num">1</span><span data-t="s1"></span></h2>
+      <p class="hint" data-t="s1hint"></p>
+      <button type="button" class="btn" id="pickProject" data-t="pickProject"></button>
+      <input id="projectInput" type="file" accept=".prproj" hidden>
+      <p class="status" id="projectStatus" aria-live="polite"></p>
+    </li>
+
+    <li class="step is-off" id="step2">
+      <h2><span class="num">2</span><span data-t="s2"></span></h2>
+      <p class="hint" data-t="s2hint"></p>
+      <button type="button" class="btn" id="addFolder" data-t="addFolder" disabled></button>
+      <input id="folderInput" type="file" webkitdirectory multiple hidden>
+      <p class="status" id="scanStatus" aria-live="polite"></p>
+      <ul class="roots" id="roots"></ul>
+    </li>
+
+    <li class="step is-off" id="step3">
+      <h2><span class="num">3</span><span data-t="s3"></span></h2>
+      <div class="summary" id="summary"></div>
+      <section id="chooseBox" hidden>
+        <h3 data-t="chooseTitle"></h3>
+        <p class="hint" data-t="chooseHint"></p>
+        <ul class="items" id="chooseList"></ul>
+      </section>
+      <section id="missingBox" hidden>
+        <h3 data-t="missingTitle"></h3>
+        <p class="hint" data-t="missingHint"></p>
+        <button type="button" class="btn ghost" id="addFolder2" data-t="addFolder2"></button>
+        <ul class="items mono" id="missingList"></ul>
+      </section>
+      <details id="linkedBox">
+        <summary data-t="linkedTitle"></summary>
+        <ul class="items mono" id="linkedList"></ul>
+      </details>
+    </li>
+
+    <li class="step is-off" id="step4">
+      <h2><span class="num">4</span><span data-t="s4"></span></h2>
+      <p class="hint" data-t="s4hint"></p>
+      <button type="button" class="btn" id="save" data-t="save" disabled></button>
+      <p class="status" id="saveStatus" aria-live="polite"></p>
+    </li>
+  </ol>
+
+  <section class="info">
+    <h2 data-t="howTitle"></h2>
+    <div id="how"></div>
+  </section>
+  <footer><span data-t="footer"></span></footer>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

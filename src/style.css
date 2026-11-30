@@ -1,0 +1,136 @@
+:root {
+  --bg: #f6f6f8;
+  --surface: #ffffff;
+  --text: #17171c;
+  --muted: #5d5d6a;
+  --line: #e2e2e8;
+  --accent: #4b4ee0;
+  --accent-soft: #ececfd;
+  --warn-bg: #fff6e8;
+  --warn-line: #f0d3a2;
+  --warn-text: #6b4a12;
+  --ok: #1d7a46;
+  --err: #b42318;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111116;
+    --surface: #1b1b22;
+    --text: #ececf1;
+    --muted: #a0a0ad;
+    --line: #2e2e38;
+    --accent: #9a9cff;
+    --accent-soft: #25264a;
+    --warn-bg: #2a2113;
+    --warn-line: #5a4520;
+    --warn-text: #f1d6a6;
+    --ok: #6fd39a;
+    --err: #ff8a80;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", "Malgun Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 720px; margin: 0 auto; padding: 48px 16px 64px; }
+header { margin-bottom: 28px; }
+.eyebrow { margin: 0 0 6px; color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+h1 { margin: 0 0 10px; font-size: clamp(26px, 5vw, 34px); line-height: 1.25; letter-spacing: -.01em; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+.lead { margin: 0 0 12px; font-size: 17px; color: var(--muted); }
+.privacy { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--muted); }
+.privacy svg { width: 16px; height: 16px; flex: none; color: var(--ok); }
+
+.warn {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn-text);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  transition: box-shadow .2s;
+}
+.warn.attn { box-shadow: 0 0 0 3px var(--warn-line); }
+.warn ul { margin: 0 0 14px; padding-left: 20px; }
+.warn li { margin: 4px 0; }
+.agree { display: inline-flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+.agree input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+
+.targets { border: 0; margin: 0 0 14px; padding: 0; }
+.targets legend { font-size: 14px; color: var(--muted); margin-bottom: 8px; padding: 0; }
+#targets { display: grid; gap: 8px; }
+.target-opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.target-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.target-opt input { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.target-body { display: grid; gap: 2px; min-width: 0; }
+.target-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.target-text { font-size: 14px; color: var(--muted); }
+.target-checked { font-size: 13px; color: var(--ok); }
+.badge { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--line); color: var(--text); }
+.risk-low .badge { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.risk-medium .badge { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-line); }
+.risk-high .badge { background: color-mix(in srgb, var(--err) 15%, transparent); color: var(--err); }
+
+.drop {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 40px 16px;
+  text-align: center;
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, opacity .15s;
+}
+.drop svg { width: 44px; height: 44px; color: var(--accent); }
+.drop strong { font-size: 16px; }
+.drop span { font-size: 14px; color: var(--muted); }
+.drop:hover, .drop:focus-visible, .drop.is-over { border-color: var(--accent); background: var(--accent-soft); outline: none; }
+.drop.is-locked { opacity: .5; cursor: not-allowed; }
+.drop.is-locked:hover { border-color: var(--line); background: var(--surface); }
+
+.results { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.card.is-err { border-color: var(--err); }
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.fname { overflow-wrap: anywhere; }
+.state { color: var(--muted); font-size: 14px; flex: none; }
+.meta { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 10px 0 6px; font-size: 14px; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; }
+.note { margin: 6px 0; font-size: 14px; }
+.note.ok { color: var(--ok); }
+.note.warn { color: var(--warn-text); background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; }
+.note.err { color: var(--err); }
+details { margin: 8px 0 12px; font-size: 14px; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+td { padding: 5px 6px; border-top: 1px solid var(--line); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+tr.unk td { color: var(--warn-text); }
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn { color: #111116; } }
+.btn:hover { filter: brightness(1.08); }
+
+.info { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.info h2 { color: var(--text); margin-top: 18px; }
+.info p { margin: 0 0 10px; }
+footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
+footer a { color: var(--accent); }
+
+.moved { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+.moved a { color: var(--accent); font-weight: 600; }
