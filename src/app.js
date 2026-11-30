@@ -287,7 +287,7 @@ function renderRoots() {
     label.append(el('span', null, T.rootLabel));
     const input = Object.assign(document.createElement('input'), {
       type: 'text', value: r.abs, spellcheck: false, autocomplete: 'off',
-      placeholder: onWindows ? `Z:\\…\\${r.name}  /  \\\\NAS\\…\\${r.name}` : `/Volumes/…/${r.name}`,
+      placeholder: onWindows ? `Z:\\…\\${r.name}` : `/Volumes/…/${r.name}`,
     });
     input.className = 'mono';
     const note = el('p', 'note');
@@ -408,7 +408,7 @@ async function save() {
   let done = false;
   if (window.showSaveFilePicker) {
     try {
-      const opts = { suggestedName: name, types: [{ description: 'Premiere Pro project', accept: { 'application/octet-stream': ['.prproj'] } }] };
+      const opts = { suggestedName: name, types: [{ description: 'Premiere Pro project', accept: { 'application/x-premiere-project': ['.prproj'] } }] };
       if (pf && pf.dirHandle) opts.startIn = pf.dirHandle;
       const h = await window.showSaveFilePicker(opts);
       const w = await h.createWritable();
