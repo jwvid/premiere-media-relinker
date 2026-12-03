@@ -73,3 +73,11 @@ test('guesses the folder path and writes exact names, clears offline mark', () =
   assert.match(out.xml, /<RelativePath>\.\\sfx\\pop\.mp3<\/RelativePath>/);
   assert.equal(absolutePath('Z:\\NAS\\겨울', ['겨울', 'a', 'b.mp4']), 'Z:\\NAS\\겨울\\a\\b.mp4');
 });
+
+test('ignored media get the offline mark and keep their paths', () => {
+  const out = applyLinks(xml, new Map(), null, new Set(['m2', 'm1']));
+  assert.equal(out.ignored, 2);
+  const m2 = out.xml.slice(out.xml.indexOf('ObjectUID="m2"'));
+  assert.match(m2.slice(0, m2.indexOf('</Media>')), /<FilePath>Z:\\겨울\\sfx\\pop\.mp3<\/FilePath>[\s\S]*<OfflineReason>5<\/OfflineReason>/);
+  assert.equal((out.xml.match(/<OfflineReason>/g) || []).length, 2); // m1 already had one
+});

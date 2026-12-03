@@ -324,11 +324,23 @@ function relativeSegs(fromDir, toSegs) {
  * Rewrites the project. links: Map(uid -> { file, abs }).
  * projectFile: { root, segs } where the relinked project will sit (for RelativePath), or null.
  */
-export function applyLinks(xml, links, projectFile) {
+/**
+ * ignore: Set(uid) of media the user no longer needs. They get Premiere's own
+ * offline mark (what Link Media's "Offline" button writes), so Premiere opens
+ * the project without asking for them. Paths stay as they were.
+ */
+export function applyLinks(xml, links, projectFile, ignore = new Set()) {
   let changed = 0;
   let cleared = 0;
+  let ignored = 0;
   const out = xml.replace(MEDIA_RE, (whole, uid, body) => {
     const l = links.get(uid);
+    if (!l && ignore.has(uid)) {
+      ignored++;
+      if (/<OfflineReason>/.test(body)) return whole;
+      const indent = (body.match(/\n(\s*)</) || [, '\t\t'])[1];
+      return whole.replace(body, body.replace(/\s*$/, '') + `\n${indent}<OfflineReason>5</OfflineReason>\n\t`);
+    }
     if (!l) return whole;
     changed++;
     const abs = encodeXml(l.abs);
@@ -349,7 +361,7 @@ export function applyLinks(xml, links, projectFile) {
     }
     return whole.replace(body, b);
   });
-  return { xml: out, changed, cleared };
+  return { xml: out, changed, cleared, ignored };
 }
 
 export function isGzip(bytes) {

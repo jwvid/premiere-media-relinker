@@ -23,7 +23,8 @@ button.btn.ghost { background: transparent; color: var(--accent); border: 1px so
 .chip { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip:hover { border-color: var(--accent); }
 
-.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 520px) { .summary { grid-template-columns: repeat(2, 1fr); } }
 .stat { border-radius: 12px; padding: 10px 12px; background: var(--bg); display: grid; }
 .stat strong { font-size: 22px; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 13px; color: var(--muted); }
@@ -39,3 +40,11 @@ button.btn.ghost { background: transparent; color: var(--accent); border: 1px so
 .item select { width: 100%; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 13px; }
 .tag { color: var(--muted); }
 #linkedBox { margin-top: 16px; }
+
+.stat-ignored strong { color: var(--muted); }
+.row-actions { display: flex; gap: 6px; margin: 0 0 6px; }
+.check-row { border-bottom: 1px solid var(--line); padding: 5px 0; }
+.check-row label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.check-row input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+.check-row .mono { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.ign-label { font-size: 12px; color: var(--muted); }

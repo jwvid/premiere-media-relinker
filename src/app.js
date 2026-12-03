@@ -40,6 +40,12 @@ const T = {
     chooseTitle: '같은 이름의 파일이 여러 개 있습니다',
     chooseHint: '어느 파일을 쓸지 골라 주세요. 고르지 않으면 그 미디어는 그대로 둡니다.',
     chooseNone: '고르지 않음',
+    ignoreOpt: '무시 (Premiere가 묻지 않게 오프라인으로 두기)',
+    ignore: '무시',
+    ignoreAll: '모두 무시',
+    ignoreNone: '모두 해제',
+    ignored: '무시',
+    ignoreHint: '이제 쓰지 않거나 지운 파일은 "무시"를 고르면 Premiere가 열 때 다시 묻지 않습니다. 오프라인 표시만 넣고 경로와 편집은 그대로 둡니다. 나중에 Premiere에서 직접 다시 연결할 수 있습니다.',
     missingTitle: '찾지 못한 파일',
     missingHint: '다른 폴더에 있다면 그 폴더를 더 골라 주세요. 못 찾은 파일만 다시 찾습니다.',
     linkedTitle: '연결된 파일 보기',
@@ -47,10 +53,10 @@ const T = {
     copies: (n) => `같은 파일 ${n}개 중 가장 가까운 것`,
     proxy: '프록시',
     s4: '고친 프로젝트 저장',
-    s4hint: '받은 파일을 원래 프로젝트 파일이 있는 폴더에 넣고 Premiere에서 열어 주세요. 오프라인 표시도 함께 지웁니다.',
+    s4hint: '받은 파일을 원래 프로젝트 파일이 있는 폴더에 넣고 Premiere에서 열어 주세요. 다시 연결한 미디어의 오프라인 표시는 지우고, 무시한 미디어에는 넣습니다.',
     save: '고친 프로젝트 저장',
     needRoot: '모든 폴더의 전체 경로를 먼저 적어 주세요.',
-    saved: (n, c) => `${n}개 미디어의 경로를 고쳤습니다${c ? `. 오프라인 표시 ${c}개를 지웠습니다` : ''}.`,
+    saved: (n, c, g) => `${n}개 미디어의 경로를 고쳤습니다${c ? `. 오프라인 표시 ${c}개를 지웠습니다` : ''}${g ? `. ${g}개는 무시해 오프라인으로 두었습니다` : ''}.`,
     howTitle: '어떻게 찾나요',
     how: [
       '프로젝트에는 미디어마다 지금 경로, 실제로 쓰던 경로, 상대 경로, 예전 PC들의 경로가 함께 저장됩니다. Mac과 Windows는 드라이브 이름, 경로 구분자(/와 \\), 한글 글자 저장 방식(NFC와 NFD)이 달라서, 파일이 같은 폴더에 있어도 Premiere가 못 찾는 경우가 많습니다.',
@@ -91,6 +97,12 @@ const T = {
     chooseTitle: 'Several files share these names',
     chooseHint: 'Choose the file to use. Items left unchosen stay as they are.',
     chooseNone: 'Leave as is',
+    ignoreOpt: 'Ignore (keep offline so Premiere does not ask)',
+    ignore: 'Ignore',
+    ignoreAll: 'Ignore all',
+    ignoreNone: 'Clear all',
+    ignored: 'Ignored',
+    ignoreHint: 'For files you no longer use or have deleted, choose "Ignore" and Premiere will not ask for them when the project opens. Only the offline mark is added; paths and edits stay. You can still relink them in Premiere later.',
     missingTitle: 'Files not found',
     missingHint: 'If they are in another folder, add that folder. Only the missing files are searched again.',
     linkedTitle: 'Show linked files',
@@ -98,10 +110,10 @@ const T = {
     copies: (n) => `Nearest of ${n} identical copies`,
     proxy: 'Proxy',
     s4: 'Save the fixed project',
-    s4hint: 'Put the saved file in the folder of the original project and open it in Premiere. Offline marks are cleared too.',
+    s4hint: 'Put the saved file in the folder of the original project and open it in Premiere. Relinked media lose their offline mark; ignored media get one.',
     save: 'Save fixed project',
     needRoot: 'Fill in the full path of every folder first.',
-    saved: (n, c) => `Fixed the paths of ${n} media files${c ? ` and cleared ${c} offline marks` : ''}.`,
+    saved: (n, c, g) => `Fixed the paths of ${n} media files${c ? `, cleared ${c} offline marks` : ''}${g ? `, left ${g} ignored files offline` : ''}.`,
     howTitle: 'How it works',
     how: [
       'A project stores several paths for each media file: the current one, the one actually used, a relative one and the paths on earlier PCs. Mac and Windows differ in drive names, separators (/ and \\) and how Korean and other accented names are stored (NFC and NFD), so Premiere often misses files that sit in the same folders.',
@@ -115,6 +127,7 @@ const T = {
 }[lang];
 
 let rootSeq = 0;
+const ignored = new Set();
 const state = {
   projectFile: null, xml: '', project: null, relevant: null,
   roots: [], files: [], index: null, matches: null, manual: new Map(),
@@ -175,6 +188,7 @@ async function loadProject(file) {
     const xml = new TextDecoder('utf-8').decode(bytes);
     const project = parseProject(xml);
     Object.assign(state, { projectFile: file, xml, project, roots: [], files: [], manual: new Map(), matches: null });
+    ignored.clear();
     state.relevant = relevanceFilter(project, file.name);
     st.textContent = `${file.name}: ${T.projectInfo(project.media.length, project.media.filter((m) => m.isProxy).length)}`;
     $('#step2').classList.remove('is-off');
@@ -336,18 +350,23 @@ const shown = (f) => f.segs.join('/');
 function renderResults() {
   $('#step3').classList.remove('is-off');
   $('#step4').classList.remove('is-off');
-  const byStatus = { linked: [], choose: [], missing: [] };
-  for (const m of state.project.media) byStatus[state.matches.get(m.uid).status].push(m);
+  const byStatus = { linked: [], choose: [], missing: [], ignored: [] };
+  for (const m of state.project.media) {
+    const st = state.matches.get(m.uid).status;
+    byStatus[st !== 'linked' && ignored.has(m.uid) ? 'ignored' : st].push(m);
+  }
+  const chooseAll = [...byStatus.choose, ...byStatus.ignored.filter((m) => state.matches.get(m.uid).status === 'choose')];
+  const missingAll = [...byStatus.missing, ...byStatus.ignored.filter((m) => state.matches.get(m.uid).status === 'missing')];
 
   const sum = $('#summary');
-  sum.replaceChildren(...['linked', 'choose', 'missing'].map((k) => {
+  sum.replaceChildren(...['linked', 'choose', 'missing', 'ignored'].map((k) => {
     const d = el('div', `stat stat-${k}`);
     d.append(el('strong', null, byStatus[k].length.toLocaleString()), el('span', null, T[k]));
     return d;
   }));
 
-  $('#chooseBox').hidden = !byStatus.choose.length;
-  $('#chooseList').replaceChildren(...byStatus.choose.map((m) => {
+  $('#chooseBox').hidden = !chooseAll.length;
+  $('#chooseList').replaceChildren(...chooseAll.map((m) => {
     const r = state.matches.get(m.uid);
     const li = el('li', 'item');
     const head = el('div', 'item-head');
@@ -356,10 +375,13 @@ function renderResults() {
     li.append(head, el('p', 'old mono', m.paths[0].value));
     const sel = document.createElement('select');
     sel.append(Object.assign(document.createElement('option'), { value: '', textContent: T.chooseNone }));
+    sel.append(Object.assign(document.createElement('option'), { value: 'ignore', textContent: T.ignoreOpt, selected: ignored.has(m.uid) }));
     r.options.forEach((o, i) => sel.append(Object.assign(document.createElement('option'), { value: String(i), textContent: shown(o) })));
     sel.addEventListener('change', () => {
       const o = r.options[Number(sel.value)];
+      ignored.delete(m.uid);
       if (sel.value === '') state.manual.delete(m.uid);
+      else if (sel.value === 'ignore') { state.manual.delete(m.uid); ignored.add(m.uid); }
       else state.manual.set(m.uid, `${o.root}\u0000${o.segs.join('\u0000')}`);
       rematch();
       renderResults();
@@ -368,8 +390,20 @@ function renderResults() {
     return li;
   }));
 
-  $('#missingBox').hidden = !byStatus.missing.length;
-  $('#missingList').replaceChildren(...byStatus.missing.slice(0, 300).map((m) => el('li', null, m.paths.find((p) => p.kind === 'FilePath').value)));
+  $('#missingBox').hidden = !missingAll.length;
+  $('#missingList').replaceChildren(...missingAll.slice(0, 500).map((m) => {
+    const li = el('li', 'check-row');
+    const label = el('label');
+    const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: ignored.has(m.uid) });
+    cb.addEventListener('change', () => { if (cb.checked) ignored.add(m.uid); else ignored.delete(m.uid); renderResults(); });
+    const txt = el('span');
+    txt.append(el('span', 'ign-label', T.ignore), el('span', 'mono', m.paths.find((p) => p.kind === 'FilePath').value));
+    label.append(cb, txt);
+    li.append(label);
+    return li;
+  }));
+  $('#ignoreAll').onclick = () => { for (const m of missingAll) ignored.add(m.uid); renderResults(); };
+  $('#ignoreNone').onclick = () => { for (const m of missingAll) ignored.delete(m.uid); renderResults(); };
 
   $('#linkedList').replaceChildren(...byStatus.linked.slice(0, 1000).map((m) => {
     const r = state.matches.get(m.uid);
@@ -388,7 +422,7 @@ function renderResults() {
 /* ---------- step 4 ---------- */
 function updateSave() {
   const ok = state.roots.length && state.roots.every((r) => !rootProblem(r));
-  const any = state.matches && [...state.matches.values()].some((r) => r.status === 'linked');
+  const any = state.matches && ([...state.matches.values()].some((r) => r.status === 'linked') || ignored.size > 0);
   $('#save').disabled = !(ok && any);
   $('#saveStatus').textContent = state.roots.length && !ok ? T.needRoot : '';
 }
@@ -401,7 +435,8 @@ async function save() {
     links.set(uid, { file: r.file, abs: absolutePath(root.abs.trim(), r.file.segs) });
   }
   const pf = projectLocation();
-  const res = applyLinks(state.xml, links, pf);
+  const ign = new Set([...ignored].filter((uid) => state.matches.get(uid)?.status !== 'linked'));
+  const res = applyLinks(state.xml, links, pf, ign);
   const gz = await gzip(new TextEncoder().encode(res.xml));
   const name = state.projectFile.name.replace(/\.prproj$/i, '') + '.relinked.prproj';
   const blob = new Blob([gz], { type: 'application/octet-stream' });
@@ -427,7 +462,7 @@ async function save() {
     a.click();
     a.remove();
   }
-  $('#saveStatus').textContent = T.saved(res.changed, res.cleared);
+  $('#saveStatus').textContent = T.saved(res.changed, res.cleared, res.ignored);
 }
 
 /* ---------- wiring ---------- */
