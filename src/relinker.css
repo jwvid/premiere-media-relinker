@@ -48,3 +48,6 @@ button.btn.ghost { background: transparent; color: var(--accent); border: 1px so
 .check-row input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
 .check-row .mono { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
 .ign-label { font-size: 12px; color: var(--muted); }
+
+.field input.attn { outline: 3px solid var(--accent); }
+#saveStatus .chip { margin-left: 4px; }

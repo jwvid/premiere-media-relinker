@@ -32,6 +32,16 @@ const T = {
       : 'Finder에서 폴더를 고른 뒤 Option+Command+C로 경로를 복사해 붙여 넣을 수 있습니다.',
     rootGuess: '프로젝트에 남은 경로로 추정했습니다. 이 PC에서의 경로와 다르면 고쳐 주세요.',
     rootNoGuess: '경로를 추정하지 못했습니다. 이 PC에서의 전체 경로를 붙여 넣어 주세요.',
+    rootUsing: (p) => `이 경로로 씁니다: ${p}`,
+    rootOtherOs: (p) => onWindows ? `다른 PC(Mac)에서는 ${p} 였습니다. 이 PC에서 같은 폴더의 경로를 붙여 넣어 주세요.` : `다른 PC(Windows)에서는 ${p} 였습니다. Mac에서는 보통 /Volumes/공유 이름/… 형식입니다. Finder에서 폴더를 고르고 Option+Command+C로 복사해 붙여 넣어 주세요.`,
+    goToPath: '경로 입력 칸으로 이동',
+    writing: '원래 프로젝트 옆에 저장하는 중입니다.',
+    copyingMasks: '마스크 폴더를 복사하는 중입니다.',
+    savedBeside: (n) => `원래 프로젝트와 같은 폴더에 "${n}"로 저장했습니다.`,
+    masksCopied: (n, c) => `마스크 폴더도 "${n}"로 복사했습니다(파일 ${c}개).`,
+    downloaded: (n) => `"${n}"을 받았습니다. 원래 프로젝트가 있는 폴더로 옮겨 주세요.`,
+    masksManual: (a, b) => `이 프로젝트에는 마스크 폴더 "${a}"가 있습니다. 같은 자리에서 이 폴더를 복사해 이름을 "${b}"로 바꿔 주세요. 그렇지 않으면 Premiere가 마스크 파일 누락을 묻습니다("찾기"로 원래 폴더를 골라도 됩니다).`,
+    saveFail: '저장하지 못했습니다. 다시 눌러 주세요.',
     rootBad: (n) => `경로의 마지막 폴더 이름이 "${n}"이어야 합니다.`,
     rootStyle: onWindows ? '이 PC는 Windows입니다. C:\\… 나 \\\\서버\\… 형식인지 확인해 주세요.' : '이 PC는 Mac입니다. /Volumes/… 처럼 /로 시작하는 경로인지 확인해 주세요.',
     other: '다른 추정',
@@ -53,7 +63,7 @@ const T = {
     copies: (n) => `같은 파일 ${n}개 중 가장 가까운 것`,
     proxy: '프록시',
     s4: '고친 프로젝트 저장',
-    s4hint: '받은 파일을 원래 프로젝트 파일이 있는 폴더에 넣고 Premiere에서 열어 주세요. 다시 연결한 미디어의 오프라인 표시는 지우고, 무시한 미디어에는 넣습니다.',
+    s4hint: 'Chrome과 Edge에서는 원래 프로젝트 옆에 새 이름으로 바로 저장하고, 마스크 폴더(프로젝트이름 Masks)가 있으면 함께 복사합니다(폴더 쓰기 허용을 묻습니다). 원본은 덮어쓰지 않습니다. 다른 브라우저에서는 받은 파일을 원래 프로젝트 폴더로 옮겨 주세요.',
     save: '고친 프로젝트 저장',
     needRoot: (n) => `이 폴더의 전체 경로를 먼저 적어 주세요: ${n}`,
     rootUnused: '이 폴더에서는 연결할 파일을 찾지 못했습니다. 경로를 적지 않아도 됩니다.',
@@ -90,6 +100,16 @@ const T = {
       : 'In Finder, select the folder and press Option+Command+C to copy its path.',
     rootGuess: 'Guessed from paths saved in the project. Fix it if it differs on this PC.',
     rootNoGuess: 'Could not guess the path. Paste the full path on this PC.',
+    rootUsing: (p) => `This path will be used: ${p}`,
+    rootOtherOs: (p) => onWindows ? `On the other PC (Mac) it was ${p}. Paste the path of the same folder on this PC.` : `On the other PC (Windows) it was ${p}. On a Mac it is usually /Volumes/<share>/…. Select the folder in Finder, press Option+Command+C and paste.`,
+    goToPath: 'Go to the path box',
+    writing: 'Saving beside the original project.',
+    copyingMasks: 'Copying the masks folder.',
+    savedBeside: (n) => `Saved as "${n}" in the folder of the original project.`,
+    masksCopied: (n, c) => `The masks folder was copied to "${n}" too (${c} files).`,
+    downloaded: (n) => `Downloaded "${n}". Move it into the folder of the original project.`,
+    masksManual: (a, b) => `This project has a masks folder "${a}". Copy it in the same place and rename the copy to "${b}". Otherwise Premiere reports missing mask files (you can also pick the original folder with "Locate").`,
+    saveFail: 'Could not save. Please try again.',
     rootBad: (n) => `The last folder in the path must be "${n}".`,
     rootStyle: onWindows ? 'This PC runs Windows. Check the path looks like C:\\… or \\\\server\\….' : 'This PC is a Mac. Check the path starts with / such as /Volumes/….',
     other: 'Other guesses',
@@ -111,7 +131,7 @@ const T = {
     copies: (n) => `Nearest of ${n} identical copies`,
     proxy: 'Proxy',
     s4: 'Save the fixed project',
-    s4hint: 'Put the saved file in the folder of the original project and open it in Premiere. Relinked media lose their offline mark; ignored media get one.',
+    s4hint: 'In Chrome and Edge the file is saved under a new name beside the original project, and a masks folder (project name + Masks) is copied too (the browser asks for write access). Nothing is overwritten. In other browsers, move the downloaded file into the original project folder.',
     save: 'Save fixed project',
     needRoot: (n) => `Fill in the full path of this folder first: ${n}`,
     rootUnused: 'No files to link were found in this folder. Its path is not needed.',
@@ -129,6 +149,10 @@ const T = {
 }[lang];
 
 let rootSeq = 0;
+// Premiere 2026 keeps new-masking data in "<project name> Masks" beside the
+// project file; a project saved under a new name needs a matching folder.
+const projectBase = () => state.projectFile.name.replace(/\.prproj$/i, '');
+const masksKey = () => nkey(projectBase() + ' Masks');
 const ignored = new Set();
 const state = {
   projectFile: null, xml: '', project: null, relevant: null,
@@ -189,7 +213,7 @@ async function loadProject(file) {
     const bytes = isGzip(raw) ? await gunzip(raw) : raw;
     const xml = new TextDecoder('utf-8').decode(bytes);
     const project = parseProject(xml);
-    Object.assign(state, { projectFile: file, xml, project, roots: [], files: [], manual: new Map(), matches: null });
+    Object.assign(state, { projectFile: file, xml, project, roots: [], files: [], manual: new Map(), matches: null, masks: [] });
     ignored.clear();
     state.relevant = relevanceFilter(project, file.name);
     st.textContent = `${file.name}: ${T.projectInfo(project.media.length, project.media.filter((m) => m.isProxy).length)}`;
@@ -214,7 +238,8 @@ async function scanWithPicker() {
   const walk = async (handle, segs) => {
     for await (const entry of handle.values()) {
       if (entry.kind === 'directory') {
-        if (!shouldSkipDir(entry.name)) await walk(entry, [...segs, entry.name]);
+        if (nkey(entry.name) === masksKey()) state.masks.push({ root: id, parentSegs: segs, handle: entry });
+        else if (!shouldSkipDir(entry.name)) await walk(entry, [...segs, entry.name]);
       } else if (!entry.name.startsWith('.')) {
         seen++;
         if (seen % 500 === 0) st.textContent = T.scanning(seen);
@@ -239,6 +264,11 @@ function scanFromInput(fileList) {
   for (const f of fileList) {
     const segs = (f.webkitRelativePath || f.name).split('/');
     name = segs[0];
+    const mi = segs.slice(0, -1).findIndex((x) => nkey(x) === masksKey());
+    if (mi > 0) {
+      if (!state.masks.some((m) => m.root === id && m.parentSegs.join('/') === segs.slice(0, mi).join('/'))) state.masks.push({ root: id, parentSegs: segs.slice(0, mi), handle: null });
+      continue;
+    }
     if (segs.slice(1, -1).some(shouldSkipDir) || f.name.startsWith('.')) continue;
     seen++;
     if (state.relevant(f.name)) found.push({ root: id, segs, size: f.size });
@@ -269,6 +299,7 @@ function afterScan(scan) {
   if (same) {
     state.roots = state.roots.filter((r) => r !== same);
     state.files = state.files.filter((f) => f.root !== same.id);
+    state.masks = state.masks.filter((m) => m.root !== same.id);
   }
   state.roots.push({ id: scan.id, name: scan.name, handle: scan.handle, abs: '', guesses: [], seen: scan.seen });
   state.files.push(...scan.found);
@@ -285,11 +316,27 @@ function afterScan(scan) {
   renderResults();
 }
 
+// What the user pasted, tidied: quotes from "Copy as path", trailing
+// slashes, the parent folder (folder name is added) or a path inside the
+// folder (cut back to it).
+function effectiveRoot(r) {
+  const p = (r.abs || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  if (!p) return '';
+  const segs = splitPath(p);
+  if (!segs.length) return '';
+  const unc = /^(\\\\|\/\/)[^\\/]/.test(p) && !/^[A-Za-z]:$/.test(segs[0]);
+  const drive = /^[A-Za-z]:$/.test(segs[0]);
+  const build = (parts) => (unc ? '\\\\' + parts.join('\\') : drive ? parts.join('\\') : '/' + parts.join('/'));
+  const i = segs.map(nkey).lastIndexOf(nkey(r.name));
+  if (i >= 0) return build(segs.slice(0, i + 1)); // the folder itself, or a path inside it
+  return build([...segs, r.name]); // the parent folder was pasted
+}
+
 function rootProblem(r) {
-  if (!r.abs.trim()) return T.rootNoGuess;
-  const last = splitPath(r.abs.trim()).pop() || '';
-  if (nkey(last) !== nkey(r.name)) return T.rootBad(r.name);
-  if ((pathStyle(r.abs.trim()) === 'win') !== onWindows) return T.rootStyle;
+  const p = effectiveRoot(r);
+  if (!p) return T.rootNoGuess;
+  if (nkey(splitPath(p).pop() || '') !== nkey(r.name)) return T.rootBad(r.name);
+  if ((pathStyle(p) === 'win') !== onWindows) return T.rootStyle;
   return '';
 }
 
@@ -315,13 +362,19 @@ function renderRoots() {
         return;
       }
       const p = rootProblem(r);
-      note.textContent = p || (r.guessed ? T.rootGuess : '');
+      const eff = effectiveRoot(r);
+      note.textContent = p || (eff && eff !== r.abs.trim() ? T.rootUsing(eff) : (r.guessed ? T.rootGuess : ''));
       note.className = p ? 'note warn' : 'note';
       updateSave();
     };
     input.addEventListener('input', () => { r.guessed = false; sync(); });
     label.append(input);
-    li.append(label, note, el('p', 'hint', T.rootHint));
+    li.append(label, note);
+    const otherOs = r.guesses.find((g) => (g.style === 'win') !== onWindows);
+    if (otherOs && !r.guesses.some((g) => (g.style === 'win') === onWindows)) li.append(el('p', 'hint', T.rootOtherOs(otherOs.path)));
+    li.append(el('p', 'hint', T.rootHint));
+    li.dataset.root = r.id;
+    input.dataset.root = r.id;
     // Only paths this OS can use: a Mac path is no help on Windows.
     const others = r.guesses.filter((g) => g.path !== r.abs && (g.style === 'win') === onWindows).slice(0, 3);
     if (others.length) {
@@ -441,7 +494,50 @@ function updateSave() {
   const bad = state.roots.filter((r) => used.has(r.id) && rootProblem(r));
   const any = state.matches && (used.size > 0 || ignored.size > 0);
   $('#save').disabled = !(any && !bad.length);
-  $('#saveStatus').textContent = bad.length ? T.needRoot(bad.map((r) => r.name).join(', ')) : '';
+  const st = $('#saveStatus');
+  st.replaceChildren();
+  if (bad.length) {
+    st.append(el('span', null, T.needRoot(bad.map((r) => r.name).join(', ')) + ' '));
+    const go = el('button', 'chip', T.goToPath);
+    go.type = 'button';
+    go.addEventListener('click', () => {
+      const input = document.querySelector(`.root input[data-root="${bad[0].id}"]`);
+      if (!input) return;
+      input.scrollIntoView({ block: 'center' });
+      input.focus();
+      input.classList.add('attn');
+      setTimeout(() => input.classList.remove('attn'), 1600);
+    });
+    st.append(go);
+  }
+}
+
+async function copyDir(from, to) {
+  let n = 0;
+  for await (const e of from.values()) {
+    if (e.kind === 'directory') n += await copyDir(e, await to.getDirectoryHandle(e.name, { create: true }));
+    else {
+      const w = await (await to.getFileHandle(e.name, { create: true })).createWritable();
+      await w.write(await e.getFile());
+      await w.close();
+      n++;
+    }
+  }
+  return n;
+}
+
+// A name that does not exist yet: never overwrite anything in the folder.
+async function freeName(dir, base) {
+  for (let i = 1; i < 100; i++) {
+    const name = i === 1 ? `${base}.relinked` : `${base}.relinked (${i})`;
+    let taken = false;
+    try { await dir.getFileHandle(`${name}.prproj`); taken = true; } catch { /* free */ }
+    if (!taken) {
+      try { await dir.getDirectoryHandle(`${name} Masks`); taken = true; } catch { /* free */ }
+    }
+    if (!taken) return name;
+  }
+  return `${base}.relinked ${Date.now()}`;
 }
 
 async function save() {
@@ -449,37 +545,54 @@ async function save() {
   for (const [uid, r] of state.matches) {
     if (r.status !== 'linked') continue;
     const root = state.roots.find((x) => x.id === r.file.root);
-    links.set(uid, { file: r.file, abs: absolutePath(root.abs.trim(), r.file.segs) });
+    links.set(uid, { file: r.file, abs: absolutePath(effectiveRoot(root), r.file.segs) });
   }
   const pf = projectLocation();
   const ign = new Set([...ignored].filter((uid) => state.matches.get(uid)?.status !== 'linked'));
   const res = applyLinks(state.xml, links, pf, ign);
   const gz = await gzip(new TextEncoder().encode(res.xml));
-  const name = state.projectFile.name.replace(/\.prproj$/i, '') + '.relinked.prproj';
   const blob = new Blob([gz], { type: 'application/octet-stream' });
-  let done = false;
-  if (window.showSaveFilePicker) {
-    try {
-      const opts = { suggestedName: name, types: [{ description: 'Premiere Pro project', accept: { 'application/x-premiere-project': ['.prproj'] } }] };
-      if (pf && pf.dirHandle) opts.startIn = pf.dirHandle;
-      const h = await window.showSaveFilePicker(opts);
-      const w = await h.createWritable();
+  const base = projectBase();
+  const projDir = pf ? pf.segs.slice(0, -1).map(nkey).join('/') : null;
+  const masks = pf && state.masks.find((m) => m.root === pf.root && m.parentSegs.map(nkey).join('/') === projDir);
+  const st = $('#saveStatus');
+  let msg = '';
+  $('#save').disabled = true;
+  try {
+    // Preferred: write beside the original project and copy its Masks folder,
+    // so relative paths and Premiere's new masking stay intact.
+    let dir = pf && pf.dirHandle;
+    if (dir && dir.requestPermission) {
+      const perm = await dir.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
+      if (perm !== 'granted') dir = null;
+    } else dir = null;
+    if (dir) {
+      st.textContent = T.writing;
+      const name = await freeName(dir, base);
+      const w = await (await dir.getFileHandle(`${name}.prproj`, { create: true })).createWritable();
       await w.write(blob);
       await w.close();
-      done = true;
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
+      let copied = 0;
+      if (masks && masks.handle) {
+        st.textContent = T.copyingMasks;
+        copied = await copyDir(masks.handle, await dir.getDirectoryHandle(`${name} Masks`, { create: true }));
+      }
+      msg = `${T.saved(res.changed, res.cleared, res.ignored)} ${T.savedBeside(`${name}.prproj`)}${copied ? ' ' + T.masksCopied(`${name} Masks`, copied) : ''}`;
+    } else {
+      const name = `${base}.relinked.prproj`;
+      const a = el('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      msg = `${T.saved(res.changed, res.cleared, res.ignored)} ${T.downloaded(name)}${masks ? ' ' + T.masksManual(`${base} Masks`, `${base}.relinked Masks`) : ''}`;
     }
+  } catch (e) {
+    msg = T.saveFail;
   }
-  if (!done) {
-    const a = el('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-  }
-  $('#saveStatus').textContent = T.saved(res.changed, res.cleared, res.ignored);
+  updateSave();
+  st.textContent = msg;
 }
 
 /* ---------- wiring ---------- */
