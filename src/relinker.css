@@ -57,3 +57,6 @@ button.btn.ghost { background: transparent; color: var(--accent); border: 1px so
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .btn.ghost { color: var(--accent); background: transparent; }
 }
+
+.root-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.root-head .root-name { overflow-wrap: anywhere; }

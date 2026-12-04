@@ -24,6 +24,16 @@ const T = {
     s2hint: '프로젝트 파일이 들어 있는 폴더, 또는 그 위 폴더를 골라 주세요. 폴더 안의 하위 폴더까지 같은 이름의 파일을 찾습니다. 브라우저가 "업로드" 확인을 물어도 파일은 올라가지 않습니다.',
     addFolder: '폴더 고르기',
     addFolder2: '다른 폴더에서 더 찾기',
+    pickerHint: '바탕 화면, 문서, 다운로드 폴더 자체와 C:\\ 같은 내장 드라이브 전체는 브라우저가 열지 못합니다("이 폴더를 열 수 없음"). 그 안의 폴더를 골라 주세요.',
+    scanFail: (e) => `폴더를 읽지 못했습니다. 다시 골라 주세요. (${e})`,
+    scanSkipped: (n, ex) => `. 읽을 권한이 없는 폴더 ${n.toLocaleString()}개는 건너뛰었습니다(${ex}).`,
+    driveName: '드라이브 전체',
+    driveLabel: '이 드라이브의 경로 (예: E:\\ 또는 \\\\서버\\공유)',
+    rootConfirm: onWindows ? '프로젝트에 남아 있던 예전 PC의 경로입니다. 이 PC에서도 같은 경로인지 확인해 주세요. 탐색기 주소 칸에 붙여 넣어 폴더가 열리면 맞는 경로입니다.' : '프로젝트에 남아 있던 예전 PC의 경로입니다. 이 Mac에서도 같은 경로인지 확인해 주세요. Finder에서 Shift+Command+G를 누르고 붙여 넣어 폴더가 열리면 맞는 경로입니다.',
+    confirmPath: '이 경로가 맞습니다',
+    removeRoot: '이 폴더 빼기',
+    writeFail: '이 폴더에는 쓸 수 없어서(읽기 전용이거나 권한 없음) 파일로 내려받았습니다.',
+    masksFail: (a, b) => `마스크 폴더는 복사하지 못했습니다. "${a}" 폴더를 같은 자리에 복사해 이름을 "${b}"로 바꿔 주세요.`,
     scanning: (n) => `폴더를 읽는 중입니다. 파일 ${n.toLocaleString()}개 확인`,
     scanned: (n, k) => `파일 ${n.toLocaleString()}개를 확인했습니다. 그중 관련 파일 ${k.toLocaleString()}개`,
     rootLabel: '이 폴더의 전체 경로',
@@ -65,7 +75,7 @@ const T = {
     s4: '고친 프로젝트 저장',
     s4hint: 'Chrome과 Edge에서는 원래 프로젝트 옆에 새 이름으로 바로 저장하고, 마스크 폴더(프로젝트이름 Masks)가 있으면 함께 복사합니다(폴더 쓰기 허용을 묻습니다). 원본은 덮어쓰지 않습니다. 다른 브라우저에서는 받은 파일을 원래 프로젝트 폴더로 옮겨 주세요.',
     save: '고친 프로젝트 저장',
-    needRoot: (n) => `이 폴더의 전체 경로를 먼저 적어 주세요: ${n}`,
+    needRoot: (n) => `이 폴더의 전체 경로를 먼저 적거나 확인해 주세요: ${n}`,
     rootUnused: '이 폴더에서는 연결할 파일을 찾지 못했습니다. 경로를 적지 않아도 됩니다.',
     saved: (n, c, g) => `${n}개 미디어의 경로를 고쳤습니다${c ? `. 오프라인 표시 ${c}개를 지웠습니다` : ''}${g ? `. ${g}개는 무시해 오프라인으로 두었습니다` : ''}.`,
     howTitle: '어떻게 찾나요',
@@ -92,6 +102,16 @@ const T = {
     s2hint: 'Choose the folder that holds the project file, or a folder above it. Subfolders are searched too. If the browser asks to "upload", nothing is uploaded.',
     addFolder: 'Choose folder',
     addFolder2: 'Search another folder',
+    pickerHint: 'The browser cannot open the Desktop, Documents or Downloads folder itself, or a whole internal drive such as C:\\ ("Can\'t open this folder"). Choose a folder inside it.',
+    scanFail: (e) => `Could not read the folder. Please choose it again. (${e})`,
+    scanSkipped: (n, ex) => `. Skipped ${n.toLocaleString()} folders without read permission (${ex}).`,
+    driveName: 'Whole drive',
+    driveLabel: 'Path of this drive (for example E:\\ or \\\\server\\share)',
+    rootConfirm: onWindows ? 'This path comes from another PC and was saved in the project. Check that it is the same on this PC: paste it into the File Explorer address bar; if the folder opens, it is right.' : 'This path comes from another computer and was saved in the project. Check that it is the same on this Mac: in Finder press Shift+Command+G and paste it; if the folder opens, it is right.',
+    confirmPath: 'This path is correct',
+    removeRoot: 'Remove this folder',
+    writeFail: 'This folder cannot be written (read-only or no permission), so the file was downloaded instead.',
+    masksFail: (a, b) => `The masks folder could not be copied. Copy the folder "${a}" in the same place and rename the copy to "${b}".`,
     scanning: (n) => `Reading the folder. ${n.toLocaleString()} files checked`,
     scanned: (n, k) => `Checked ${n.toLocaleString()} files, ${k.toLocaleString()} of them relevant`,
     rootLabel: 'Full path of this folder',
@@ -133,7 +153,7 @@ const T = {
     s4: 'Save the fixed project',
     s4hint: 'In Chrome and Edge the file is saved under a new name beside the original project, and a masks folder (project name + Masks) is copied too (the browser asks for write access). Nothing is overwritten. In other browsers, move the downloaded file into the original project folder.',
     save: 'Save fixed project',
-    needRoot: (n) => `Fill in the full path of this folder first: ${n}`,
+    needRoot: (n) => `Fill in or confirm the full path of this folder first: ${n}`,
     rootUnused: 'No files to link were found in this folder. Its path is not needed.',
     saved: (n, c, g) => `Fixed the paths of ${n} media files${c ? `, cleared ${c} offline marks` : ''}${g ? `, left ${g} ignored files offline` : ''}.`,
     howTitle: 'How it works',
@@ -233,9 +253,20 @@ async function scanWithPicker() {
   const dir = await window.showDirectoryPicker({ id: 'relink-root', mode: 'read' });
   const id = `r${++rootSeq}`;
   const found = [];
+  const skipped = [];
   let seen = 0;
   const st = $('#scanStatus');
   const walk = async (handle, segs) => {
+    // One folder without read permission (common on a NAS) must not fail the
+    // whole scan; only the picked folder itself has to be readable.
+    try {
+      await walkDir(handle, segs);
+    } catch (e) {
+      if (segs.length === 1) throw e;
+      skipped.push(segs.slice(1).join('/'));
+    }
+  };
+  const walkDir = async (handle, segs) => {
     for await (const entry of handle.values()) {
       if (entry.kind === 'directory') {
         if (nkey(entry.name) === masksKey()) state.masks.push({ root: id, parentSegs: segs, handle: entry });
@@ -253,8 +284,12 @@ async function scanWithPicker() {
   };
   st.textContent = T.scanning(0);
   await walk(dir, [dir.name]);
-  return { id, name: dir.name, handle: dir, found, seen };
+  return { id, name: dir.name, handle: dir, found, seen, skipped };
 }
+
+// A whole drive picked on Windows reports its name as "\\" (mapped or
+// external drive) instead of a folder name.
+const isDriveName = (n) => /^[\\/]$/.test(n) || /^[A-Za-z]:[\\/]?$/.test(n);
 
 function scanFromInput(fileList) {
   const id = `r${++rootSeq}`;
@@ -288,7 +323,7 @@ async function addFolder() {
     afterScan(scan);
   } catch (e) {
     if (e && e.name === 'AbortError') return;
-    $('#scanStatus').textContent = T.readFail;
+    $('#scanStatus').textContent = T.scanFail(e && e.name ? e.name : String(e));
   }
 }
 
@@ -301,9 +336,11 @@ function afterScan(scan) {
     state.files = state.files.filter((f) => f.root !== same.id);
     state.masks = state.masks.filter((m) => m.root !== same.id);
   }
-  state.roots.push({ id: scan.id, name: scan.name, handle: scan.handle, abs: '', guesses: [], seen: scan.seen });
+  state.roots.push({ id: scan.id, name: scan.name, drive: isDriveName(scan.name), handle: scan.handle, abs: '', guesses: [], seen: scan.seen });
   state.files.push(...scan.found);
-  $('#scanStatus').textContent = T.scanned(scan.seen, scan.found.length);
+  const sk = scan.skipped || [];
+  $('#scanStatus').textContent = T.scanned(scan.seen, scan.found.length)
+    + (sk.length ? T.scanSkipped(sk.length, sk.slice(0, 3).join(', ') + (sk.length > 3 ? ', …' : '')) : '');
   rematch();
   for (const r of state.roots) {
     r.guesses = guessRootPaths(state.project, state.matches, r.id, r.name);
@@ -311,6 +348,7 @@ function afterScan(scan) {
       const pref = r.guesses.find((g) => (g.style === 'win') === onWindows);
       r.abs = pref ? pref.path : '';
       r.guessed = !!pref;
+      r.confirmed = false;
     }
   }
   renderResults();
@@ -327,6 +365,8 @@ function effectiveRoot(r) {
   const unc = /^(\\\\|\/\/)[^\\/]/.test(p) && !/^[A-Za-z]:$/.test(segs[0]);
   const drive = /^[A-Za-z]:$/.test(segs[0]);
   const build = (parts) => (unc ? '\\\\' + parts.join('\\') : drive ? parts.join('\\') : '/' + parts.join('/'));
+  // A whole drive: the path is the drive itself ("E:\\") or the share it maps.
+  if (r.drive) return drive && segs.length === 1 ? segs[0].toUpperCase() + '\\' : build(segs);
   const i = segs.map(nkey).lastIndexOf(nkey(r.name));
   if (i >= 0) return build(segs.slice(0, i + 1)); // the folder itself, or a path inside it
   return build([...segs, r.name]); // the parent folder was pasted
@@ -335,8 +375,11 @@ function effectiveRoot(r) {
 function rootProblem(r) {
   const p = effectiveRoot(r);
   if (!p) return T.rootNoGuess;
-  if (nkey(splitPath(p).pop() || '') !== nkey(r.name)) return T.rootBad(r.name);
+  if (!r.drive && nkey(splitPath(p).pop() || '') !== nkey(r.name)) return T.rootBad(r.name);
   if ((pathStyle(p) === 'win') !== onWindows) return T.rootStyle;
+  // A path guessed from the project belongs to another PC (drive letters
+  // differ); the browser cannot check it, so the user has to.
+  if (r.guessed && !r.confirmed) return T.rootConfirm;
   return '';
 }
 
@@ -344,16 +387,26 @@ function renderRoots() {
   const ul = $('#roots');
   ul.replaceChildren(...state.roots.map((r) => {
     const li = el('li', 'root');
-    li.append(el('strong', 'root-name', r.name));
+    const head = el('div', 'root-head');
+    head.append(el('strong', 'root-name', r.drive ? T.driveName : r.name));
+    const rm = el('button', 'chip', T.removeRoot);
+    rm.type = 'button';
+    rm.addEventListener('click', () => removeRoot(r.id));
+    head.append(rm);
+    li.append(head);
     const label = el('label', 'field');
-    label.append(el('span', null, T.rootLabel));
+    label.append(el('span', null, r.drive ? T.driveLabel : T.rootLabel));
     const input = Object.assign(document.createElement('input'), {
       type: 'text', value: r.abs, spellcheck: false, autocomplete: 'off',
-      placeholder: onWindows ? `Z:\\…\\${r.name}` : `/Volumes/…/${r.name}`,
+      placeholder: r.drive ? 'E:\\' : onWindows ? `Z:\\…\\${r.name}` : `/Volumes/…/${r.name}`,
     });
     input.className = 'mono';
     const note = el('p', 'note');
+    const ok = el('button', 'chip', T.confirmPath);
+    ok.type = 'button';
+    ok.addEventListener('click', () => { r.confirmed = true; sync(); });
     const sync = () => {
+      ok.hidden = !(r.guessed && !r.confirmed && usedRootIds().has(r.id));
       r.abs = input.value;
       if (!usedRootIds().has(r.id)) {
         note.textContent = T.rootUnused;
@@ -369,7 +422,7 @@ function renderRoots() {
     };
     input.addEventListener('input', () => { r.guessed = false; sync(); });
     label.append(input);
-    li.append(label, note);
+    li.append(label, note, ok);
     const otherOs = r.guesses.find((g) => (g.style === 'win') !== onWindows);
     if (otherOs && !r.guesses.some((g) => (g.style === 'win') === onWindows)) li.append(el('p', 'hint', T.rootOtherOs(otherOs.path)));
     li.append(el('p', 'hint', T.rootHint));
@@ -383,7 +436,7 @@ function renderRoots() {
       for (const g of others) {
         const b = el('button', 'chip mono', g.path);
         b.type = 'button';
-        b.addEventListener('click', () => { input.value = g.path; r.guessed = true; sync(); });
+        b.addEventListener('click', () => { input.value = g.path; r.guessed = true; r.confirmed = false; sync(); });
         box.append(b);
       }
       li.append(box);
@@ -391,6 +444,16 @@ function renderRoots() {
     sync();
     return li;
   }));
+}
+
+function removeRoot(id) {
+  state.roots = state.roots.filter((r) => r.id !== id);
+  state.files = state.files.filter((f) => f.root !== id);
+  state.masks = state.masks.filter((m) => m.root !== id);
+  for (const [uid, v] of state.manual) if (v.startsWith(`${id}\u0000`)) state.manual.delete(uid);
+  $('#scanStatus').textContent = '';
+  rematch();
+  renderResults();
 }
 
 /* ---------- step 3 ---------- */
@@ -405,7 +468,7 @@ function projectLocation() {
   return state.files.find((f) => nkey(f.segs[f.segs.length - 1]) === n) || null;
 }
 
-const shown = (f) => f.segs.join('/');
+const shown = (f) => (isDriveName(f.segs[0]) ? f.segs.slice(1) : f.segs).join('/');
 
 function renderResults() {
   renderRoots(); // which folders need a path can change with each choice
@@ -497,7 +560,7 @@ function updateSave() {
   const st = $('#saveStatus');
   st.replaceChildren();
   if (bad.length) {
-    st.append(el('span', null, T.needRoot(bad.map((r) => r.name).join(', ')) + ' '));
+    st.append(el('span', null, T.needRoot(bad.map((r) => (r.drive ? T.driveName : r.name)).join(', ')) + ' '));
     const go = el('button', 'chip', T.goToPath);
     go.type = 'button';
     go.addEventListener('click', () => {
@@ -549,44 +612,65 @@ async function save() {
   }
   const pf = projectLocation();
   const ign = new Set([...ignored].filter((uid) => state.matches.get(uid)?.status !== 'linked'));
-  const res = applyLinks(state.xml, links, pf, ign);
-  const gz = await gzip(new TextEncoder().encode(res.xml));
-  const blob = new Blob([gz], { type: 'application/octet-stream' });
   const base = projectBase();
+  // A project this tool already made keeps one ".relinked", not two.
+  const outBase = base.replace(/\.relinked(?: \(\d+\))?$/i, '') || base;
   const projDir = pf ? pf.segs.slice(0, -1).map(nkey).join('/') : null;
   const masks = pf && state.masks.find((m) => m.root === pf.root && m.parentSegs.map(nkey).join('/') === projDir);
   const st = $('#saveStatus');
   let msg = '';
   $('#save').disabled = true;
+  // Ask for write access first: the click's permission to prompt runs out
+  // after a few seconds, and compressing a large project can take longer.
+  let dir = pf && pf.dirHandle;
+  if (dir && dir.requestPermission) {
+    const perm = await dir.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
+    if (perm !== 'granted') dir = null;
+  } else dir = null;
+  const res = applyLinks(state.xml, links, pf, ign);
+  const gz = await gzip(new TextEncoder().encode(res.xml));
+  const blob = new Blob([gz], { type: 'application/octet-stream' });
+  const summary = T.saved(res.changed, res.cleared, res.ignored);
+  const download = () => {
+    const name = `${outBase}.relinked.prproj`;
+    const a = el('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    return `${T.downloaded(name)}${masks ? ' ' + T.masksManual(`${base} Masks`, `${outBase}.relinked Masks`) : ''}`;
+  };
   try {
     // Preferred: write beside the original project and copy its Masks folder,
     // so relative paths and Premiere's new masking stay intact.
-    let dir = pf && pf.dirHandle;
-    if (dir && dir.requestPermission) {
-      const perm = await dir.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
-      if (perm !== 'granted') dir = null;
-    } else dir = null;
+    let written = '';
     if (dir) {
       st.textContent = T.writing;
-      const name = await freeName(dir, base);
-      const w = await (await dir.getFileHandle(`${name}.prproj`, { create: true })).createWritable();
-      await w.write(blob);
-      await w.close();
-      let copied = 0;
+      try {
+        const name = await freeName(dir, outBase);
+        const w = await (await dir.getFileHandle(`${name}.prproj`, { create: true })).createWritable();
+        await w.write(blob);
+        await w.close();
+        written = name;
+      } catch (e) {
+        // Read-only share, no permission, full disk: the file is still worth having.
+        msg = `${summary} ${T.writeFail} ${download()}`;
+      }
+    }
+    if (written) {
+      msg = `${summary} ${T.savedBeside(`${written}.prproj`)}`;
       if (masks && masks.handle) {
         st.textContent = T.copyingMasks;
-        copied = await copyDir(masks.handle, await dir.getDirectoryHandle(`${name} Masks`, { create: true }));
+        try {
+          const copied = await copyDir(masks.handle, await dir.getDirectoryHandle(`${written} Masks`, { create: true }));
+          if (copied) msg += ' ' + T.masksCopied(`${written} Masks`, copied);
+        } catch (e) {
+          msg += ' ' + T.masksFail(`${base} Masks`, `${written} Masks`);
+        }
       }
-      msg = `${T.saved(res.changed, res.cleared, res.ignored)} ${T.savedBeside(`${name}.prproj`)}${copied ? ' ' + T.masksCopied(`${name} Masks`, copied) : ''}`;
-    } else {
-      const name = `${base}.relinked.prproj`;
-      const a = el('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      msg = `${T.saved(res.changed, res.cleared, res.ignored)} ${T.downloaded(name)}${masks ? ' ' + T.masksManual(`${base} Masks`, `${base}.relinked Masks`) : ''}`;
+    } else if (!msg) {
+      msg = `${summary} ${download()}`;
     }
   } catch (e) {
     msg = T.saveFail;
@@ -597,6 +681,7 @@ async function save() {
 
 /* ---------- wiring ---------- */
 fillText();
+$('#pickerHint').hidden = !(onWindows && window.showDirectoryPicker);
 $('#pickProject').addEventListener('click', () => $('#projectInput').click());
 $('#projectInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) loadProject(f); });
 $('#addFolder').addEventListener('click', addFolder);
