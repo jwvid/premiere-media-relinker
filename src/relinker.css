@@ -51,3 +51,9 @@ button.btn.ghost { background: transparent; color: var(--accent); border: 1px so
 
 .field input.attn { outline: 3px solid var(--accent); }
 #saveStatus .chip { margin-left: 4px; }
+
+/* Dark mode: the base sheet gives .btn dark text for the filled button;
+   the outlined (ghost) button must keep the accent colour or it vanishes. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn.ghost { color: var(--accent); background: transparent; }
+}
