@@ -55,7 +55,8 @@ const T = {
     s4: '고친 프로젝트 저장',
     s4hint: '받은 파일을 원래 프로젝트 파일이 있는 폴더에 넣고 Premiere에서 열어 주세요. 다시 연결한 미디어의 오프라인 표시는 지우고, 무시한 미디어에는 넣습니다.',
     save: '고친 프로젝트 저장',
-    needRoot: '모든 폴더의 전체 경로를 먼저 적어 주세요.',
+    needRoot: (n) => `이 폴더의 전체 경로를 먼저 적어 주세요: ${n}`,
+    rootUnused: '이 폴더에서는 연결할 파일을 찾지 못했습니다. 경로를 적지 않아도 됩니다.',
     saved: (n, c, g) => `${n}개 미디어의 경로를 고쳤습니다${c ? `. 오프라인 표시 ${c}개를 지웠습니다` : ''}${g ? `. ${g}개는 무시해 오프라인으로 두었습니다` : ''}.`,
     howTitle: '어떻게 찾나요',
     how: [
@@ -112,7 +113,8 @@ const T = {
     s4: 'Save the fixed project',
     s4hint: 'Put the saved file in the folder of the original project and open it in Premiere. Relinked media lose their offline mark; ignored media get one.',
     save: 'Save fixed project',
-    needRoot: 'Fill in the full path of every folder first.',
+    needRoot: (n) => `Fill in the full path of this folder first: ${n}`,
+    rootUnused: 'No files to link were found in this folder. Its path is not needed.',
     saved: (n, c, g) => `Fixed the paths of ${n} media files${c ? `, cleared ${c} offline marks` : ''}${g ? `, left ${g} ignored files offline` : ''}.`,
     howTitle: 'How it works',
     how: [
@@ -280,7 +282,6 @@ function afterScan(scan) {
       r.guessed = !!pref;
     }
   }
-  renderRoots();
   renderResults();
 }
 
@@ -307,6 +308,12 @@ function renderRoots() {
     const note = el('p', 'note');
     const sync = () => {
       r.abs = input.value;
+      if (!usedRootIds().has(r.id)) {
+        note.textContent = T.rootUnused;
+        note.className = 'note';
+        updateSave();
+        return;
+      }
       const p = rootProblem(r);
       note.textContent = p || (r.guessed ? T.rootGuess : '');
       note.className = p ? 'note warn' : 'note';
@@ -348,6 +355,7 @@ function projectLocation() {
 const shown = (f) => f.segs.join('/');
 
 function renderResults() {
+  renderRoots(); // which folders need a path can change with each choice
   $('#step3').classList.remove('is-off');
   $('#step4').classList.remove('is-off');
   const byStatus = { linked: [], choose: [], missing: [], ignored: [] };
@@ -420,11 +428,20 @@ function renderResults() {
 }
 
 /* ---------- step 4 ---------- */
+// Only folders that supply at least one linked file need their full path; a
+// folder that matched nothing must not block saving.
+function usedRootIds() {
+  const used = new Set();
+  if (state.matches) for (const r of state.matches.values()) if (r.status === 'linked') used.add(r.file.root);
+  return used;
+}
+
 function updateSave() {
-  const ok = state.roots.length && state.roots.every((r) => !rootProblem(r));
-  const any = state.matches && ([...state.matches.values()].some((r) => r.status === 'linked') || ignored.size > 0);
-  $('#save').disabled = !(ok && any);
-  $('#saveStatus').textContent = state.roots.length && !ok ? T.needRoot : '';
+  const used = usedRootIds();
+  const bad = state.roots.filter((r) => used.has(r.id) && rootProblem(r));
+  const any = state.matches && (used.size > 0 || ignored.size > 0);
+  $('#save').disabled = !(any && !bad.length);
+  $('#saveStatus').textContent = bad.length ? T.needRoot(bad.map((r) => r.name).join(', ')) : '';
 }
 
 async function save() {
