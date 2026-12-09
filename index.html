@@ -19,6 +19,8 @@
     <p class="privacy"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 3 3.5v4c0 3.2 2.1 5.9 5 7 2.9-1.1 5-3.8 5-7v-4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span data-t="privacy"></span></p>
   </header>
 
+  <p class="browser-note" id="browserNote" hidden></p>
+
   <ol class="steps">
     <li class="step" id="step1">
       <h2><span class="num">1</span><span data-t="s1"></span></h2>
@@ -31,8 +33,15 @@
     <li class="step is-off" id="step2">
       <h2><span class="num">2</span><span data-t="s2"></span></h2>
       <p class="hint" data-t="s2hint"></p>
+      <div class="suggest" id="suggestBox" hidden>
+        <p class="suggest-q" id="suggestQ"></p>
+        <p class="hint" id="suggestHint"></p>
+        <div class="row-actions">
+          <button type="button" class="btn" id="useProjectFolder" data-t="useProjectFolder"></button>
+          <button type="button" class="btn ghost" id="addFolder" data-t="addFolder" disabled></button>
+        </div>
+      </div>
       <p class="hint" id="pickerHint" data-t="pickerHint" hidden></p>
-      <button type="button" class="btn" id="addFolder" data-t="addFolder" disabled></button>
       <input id="folderInput" type="file" webkitdirectory multiple hidden>
       <p class="status" id="scanStatus" aria-live="polite"></p>
       <ul class="roots" id="roots"></ul>
@@ -71,6 +80,8 @@
   <section class="info">
     <h2 data-t="howTitle"></h2>
     <div id="how"></div>
+    <h2 data-t="browserTitle"></h2>
+    <ul class="browsers" id="browsers"></ul>
   </section>
   <footer><span data-t="footer"></span></footer>
 </main>

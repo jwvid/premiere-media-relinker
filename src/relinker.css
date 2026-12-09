@@ -60,3 +60,12 @@ button.btn.ghost { background: transparent; color: var(--accent); border: 1px so
 
 .root-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .root-head .root-name { overflow-wrap: anywhere; }
+
+.suggest { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 14px 16px; margin: 4px 0 12px; }
+.suggest-q { margin: 0 0 4px; font-weight: 600; overflow-wrap: anywhere; }
+.suggest .row-actions { flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.suggest .btn.ghost { margin-bottom: 0; }
+.browser-note { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); font-size: 14px; }
+.browsers { margin: 0; padding-left: 20px; }
+.browsers li { margin: 6px 0; }
+.browsers strong { color: var(--text); }

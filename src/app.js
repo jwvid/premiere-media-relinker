@@ -21,8 +21,22 @@ const T = {
     notPremiere: 'Premiere 프로젝트 파일이 아닙니다.',
     readFail: '파일을 읽지 못했습니다.',
     s2: '찾을 폴더 고르기',
-    s2hint: '프로젝트 파일이 들어 있는 폴더, 또는 그 위 폴더를 골라 주세요. 폴더 안의 하위 폴더까지 같은 이름의 파일을 찾습니다. 브라우저가 "업로드" 확인을 물어도 파일은 올라가지 않습니다.',
-    addFolder: '폴더 고르기',
+    s2hint: '고른 폴더와 그 하위 폴더에서 같은 이름의 파일을 찾습니다. 미디어가 프로젝트 폴더 밖에 있으면 다른 폴더를 더 고를 수 있습니다. 브라우저가 "업로드" 확인을 물어도 파일은 올라가지 않습니다.',
+    addFolder: '다른 폴더 직접 고르기',
+    useProjectFolder: '예, 이 폴더에서 찾기',
+    suggestQ: (n) => `이 프로젝트 파일(${n})이 있는 폴더에서 찾을까요?`,
+    suggestHintAuto: '누르면 브라우저의 폴더 창이 프로젝트가 있는 폴더에서 열립니다. 창에서 "선택"(또는 "업로드")을 누르면 그 폴더와 하위 폴더에서 찾습니다. 브라우저가 폴더를 읽어도 되는지 한 번 묻는 것은 정상입니다.',
+    suggestHintManual: '이 브라우저는 폴더 창을 프로젝트 위치에서 열어 주지 못합니다. 폴더 창에서 프로젝트 파일이 있는 폴더로 이동해 골라 주세요.',
+    projectNotInFolder: ' 고른 폴더 안에서 프로젝트 파일을 찾지 못했습니다. 프로젝트가 들어 있는 폴더(또는 그 위 폴더)를 고르면 원래 프로젝트 옆에 바로 저장할 수 있습니다.',
+    browserNote: '이 브라우저에서는 일부 기능이 제한됩니다(폴더 창이 프로젝트 위치에서 열리지 않고, 저장은 내려받기로만 됩니다). PC의 Chrome이나 Edge를 권장합니다.',
+    browserTitle: '잘 동작하는 브라우저',
+    browsers: [
+      ['권장: PC의 Chrome, Microsoft Edge 최신 버전 (Windows 10, 11, macOS)', '모든 기능이 동작합니다. 폴더 창이 프로젝트가 있는 폴더에서 열리고, 고친 프로젝트를 원래 프로젝트 옆에 바로 저장하며 마스크 폴더도 함께 복사합니다. Windows에서는 Chrome 158과 Edge 158로, macOS에서는 Chrome 계열 브라우저로 확인했습니다.'],
+      ['네이버 웨일, Opera 등 Chrome 기반 브라우저', '대부분 같은 기능을 쓸 수 있지만 따로 확인하지는 않았습니다. Brave는 폴더 접근 기능이 기본으로 꺼져 있어 내려받기로만 저장됩니다.'],
+      ['Safari, Firefox', '찾기와 고치기는 되지만 폴더 창이 프로젝트 위치에서 열리지 않고, 폴더를 고를 때 "업로드" 확인이 나올 수 있습니다(파일은 올라가지 않습니다). 저장은 내려받기로만 되므로 받은 파일을 원래 프로젝트 폴더로 옮기고, 마스크 폴더가 있으면 이름을 맞춰 복사해야 합니다.'],
+      ['휴대폰, 태블릿', '폴더를 고를 수 없어 쓸 수 없습니다.'],
+      ['브라우저가 열어 주지 않는 폴더', '바탕 화면, 문서, 다운로드 폴더 자체와 C:\\ 같은 내장 드라이브 전체, macOS 시스템 폴더는 고를 수 없습니다. 그 안의 프로젝트 폴더를 골라 주세요. NAS와 네트워크 드라이브(Z:\\, \\\\서버\\공유, /Volumes/…)는 고를 수 있습니다.'],
+    ],
     addFolder2: '다른 폴더에서 더 찾기',
     pickerHint: '바탕 화면, 문서, 다운로드 폴더 자체와 C:\\ 같은 내장 드라이브 전체는 브라우저가 열지 못합니다("이 폴더를 열 수 없음"). 그 안의 폴더를 골라 주세요.',
     scanFail: (e) => `폴더를 읽지 못했습니다. 다시 골라 주세요. (${e})`,
@@ -99,8 +113,22 @@ const T = {
     notPremiere: 'This is not a Premiere project file.',
     readFail: 'Could not read the file.',
     s2: 'Choose folders to search',
-    s2hint: 'Choose the folder that holds the project file, or a folder above it. Subfolders are searched too. If the browser asks to "upload", nothing is uploaded.',
-    addFolder: 'Choose folder',
+    s2hint: 'Files with the same names are searched in the chosen folder and its subfolders. If media sit outside the project folder, add more folders. If the browser asks to "upload", nothing is uploaded.',
+    addFolder: 'Choose another folder',
+    useProjectFolder: 'Yes, search this folder',
+    suggestQ: (n) => `Search the folder that holds this project (${n})?`,
+    suggestHintAuto: 'The browser\'s folder window opens at the project\'s folder. Press "Select" (or "Upload") there to search it and its subfolders. The browser asking once whether the page may read the folder is normal.',
+    suggestHintManual: 'This browser cannot open the folder window at the project\'s location. Go to the folder that holds the project file in the folder window and choose it.',
+    projectNotInFolder: ' The project file was not found in the chosen folder. Choose the folder that holds the project (or one above it) to save beside the original.',
+    browserNote: 'Some features are limited in this browser (the folder window does not open at the project, and saving is download only). Chrome or Edge on a computer is recommended.',
+    browserTitle: 'Browsers it works best in',
+    browsers: [
+      ['Recommended: Chrome or Microsoft Edge, latest version, on a computer (Windows 10/11, macOS)', 'Everything works: the folder window opens at the project\'s folder, and the fixed project is saved beside the original with its masks folder copied. Checked with Chrome 158 and Edge 158 on Windows and a Chrome-based browser on macOS.'],
+      ['Other Chrome-based browsers (Naver Whale, Opera and so on)', 'Mostly the same, but not checked separately. Brave turns folder access off by default, so it saves by download only.'],
+      ['Safari, Firefox', 'Finding and fixing work, but the folder window does not open at the project, and choosing a folder shows an "upload" prompt (nothing is uploaded). Saving is download only: move the file into the original project folder, and copy and rename the masks folder if there is one.'],
+      ['Phones and tablets', 'Not supported: folders cannot be chosen.'],
+      ['Folders the browser will not open', 'The Desktop, Documents and Downloads folders themselves, a whole internal drive such as C:\\, and macOS system folders. Choose the project folder inside them. NAS and network drives (Z:\\, \\\\server\\share, /Volumes/…) can be chosen.'],
+    ],
     addFolder2: 'Search another folder',
     pickerHint: 'The browser cannot open the Desktop, Documents or Downloads folder itself, or a whole internal drive such as C:\\ ("Can\'t open this folder"). Choose a folder inside it.',
     scanFail: (e) => `Could not read the folder. Please choose it again. (${e})`,
@@ -193,6 +221,11 @@ function fillText() {
     if (typeof v === 'string') e.textContent = v;
   }
   $('#how').replaceChildren(...T.how.map((p) => el('p', null, p)));
+  $('#browsers').replaceChildren(...T.browsers.map(([h, t]) => {
+    const li = el('li');
+    li.append(el('strong', null, h), el('span', null, ` ${t}`));
+    return li;
+  }));
 }
 
 async function gunzip(bytes) {
@@ -239,6 +272,10 @@ async function loadProject(file) {
     st.textContent = `${file.name}: ${T.projectInfo(project.media.length, project.media.filter((m) => m.isProxy).length)}`;
     $('#step2').classList.remove('is-off');
     $('#addFolder').disabled = false;
+    $('#suggestBox').hidden = false;
+    $('#suggestQ').textContent = T.suggestQ(file.name);
+    $('#suggestHint').textContent = state.projectHandle && window.showDirectoryPicker ? T.suggestHintAuto : T.suggestHintManual;
+    $('#scanStatus').textContent = '';
     $('#roots').replaceChildren();
     $('#step3').classList.add('is-off');
     $('#step4').classList.add('is-off');
@@ -249,8 +286,10 @@ async function loadProject(file) {
 }
 
 /* ---------- step 2 ---------- */
-async function scanWithPicker() {
-  const dir = await window.showDirectoryPicker({ id: 'relink-root', mode: 'read' });
+async function scanWithPicker(opts = {}) {
+  // startIn (the project's file handle) opens the window at the project's
+  // folder; an id would make Chrome reopen the last folder instead.
+  const dir = await window.showDirectoryPicker(opts.startIn ? { mode: 'read', startIn: opts.startIn } : { id: 'relink-root', mode: 'read' });
   const id = `r${++rootSeq}`;
   const found = [];
   const skipped = [];
@@ -311,11 +350,11 @@ function scanFromInput(fileList) {
   return { id, name, handle: null, found, seen };
 }
 
-async function addFolder() {
+async function addFolder(opts = {}) {
   try {
     let scan;
     if (window.showDirectoryPicker) {
-      scan = await scanWithPicker();
+      scan = await scanWithPicker(opts);
     } else {
       $('#folderInput').click();
       return; // continues in the input's change handler
@@ -339,8 +378,10 @@ function afterScan(scan) {
   state.roots.push({ id: scan.id, name: scan.name, drive: isDriveName(scan.name), handle: scan.handle, abs: '', guesses: [], seen: scan.seen });
   state.files.push(...scan.found);
   const sk = scan.skipped || [];
+  $('#suggestBox').hidden = true;
   $('#scanStatus').textContent = T.scanned(scan.seen, scan.found.length)
-    + (sk.length ? T.scanSkipped(sk.length, sk.slice(0, 3).join(', ') + (sk.length > 3 ? ', …' : '')) : '');
+    + (sk.length ? T.scanSkipped(sk.length, sk.slice(0, 3).join(', ') + (sk.length > 3 ? ', …' : '')) : '')
+    + (projectLocation() ? '' : T.projectNotInFolder);
   rematch();
   for (const r of state.roots) {
     r.guesses = guessRootPaths(state.project, state.matches, r.id, r.name);
@@ -682,10 +723,26 @@ async function save() {
 /* ---------- wiring ---------- */
 fillText();
 $('#pickerHint').hidden = !(onWindows && window.showDirectoryPicker);
-$('#pickProject').addEventListener('click', () => $('#projectInput').click());
-$('#projectInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) loadProject(f); });
-$('#addFolder').addEventListener('click', addFolder);
-$('#addFolder2').addEventListener('click', addFolder);
+$('#browserNote').textContent = T.browserNote;
+$('#browserNote').hidden = !!window.showDirectoryPicker;
+// Chrome/Edge: a file handle lets the folder window open where the project is.
+$('#pickProject').addEventListener('click', async () => {
+  if (window.showOpenFilePicker) {
+    try {
+      const [h] = await window.showOpenFilePicker({ id: 'relink-project', types: [{ description: 'Premiere Pro project', accept: { 'application/x-premiere-project': ['.prproj'] } }] });
+      state.projectHandle = h;
+      loadProject(await h.getFile());
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  $('#projectInput').click();
+});
+$('#projectInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; state.projectHandle = null; if (f) loadProject(f); });
+$('#useProjectFolder').addEventListener('click', () => addFolder(state.projectHandle ? { startIn: state.projectHandle } : {}));
+$('#addFolder').addEventListener('click', () => addFolder());
+$('#addFolder2').addEventListener('click', () => addFolder());
 $('#folderInput').addEventListener('change', (e) => {
   const files = e.target.files;
   if (files && files.length) afterScan(scanFromInput(files));
