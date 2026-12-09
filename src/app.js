@@ -27,13 +27,13 @@ const T = {
     suggestQ: (n) => `이 프로젝트 파일(${n})이 있는 폴더에서 찾을까요?`,
     suggestHintAuto: '누르면 브라우저의 폴더 창이 프로젝트가 있는 폴더에서 열립니다. 창에서 "폴더 선택"(Mac은 "선택")을 누르면 그 폴더와 하위 폴더에서 찾습니다. 브라우저가 폴더를 읽어도 되는지 한 번 묻는 것은 정상입니다.',
     suggestHintManual: '이 브라우저는 폴더 창을 프로젝트 위치에서 열어 주지 못합니다. 폴더 창에서 프로젝트 파일이 있는 폴더로 이동해 골라 주세요.',
-    projectNotInFolder: ' 고른 폴더 안에서 프로젝트 파일을 찾지 못했습니다. 프로젝트가 들어 있는 폴더(또는 그 위 폴더)를 고르면 원래 프로젝트 옆에 바로 저장할 수 있습니다.',
-    browserNote: '이 브라우저에서는 일부 기능이 제한됩니다(폴더 창이 프로젝트 위치에서 열리지 않고, 저장은 내려받기로만 됩니다). PC의 Chrome이나 Edge를 권장합니다.',
+    projectNotInFolder: ' 고른 폴더 안에서 프로젝트 파일을 찾지 못했습니다. 연결에는 문제가 없지만, 프로젝트가 들어 있는 폴더(또는 그 위 폴더)를 고르면 프로젝트 기준 상대 경로도 함께 맞춥니다.',
+    browserNote: '이 브라우저에서는 폴더 창이 프로젝트 위치에서 열리지 않고, 폴더를 고를 때 "업로드" 확인이 나올 수 있습니다. PC의 Chrome이나 Edge를 권장합니다.',
     browserTitle: '잘 동작하는 브라우저',
     browsers: [
-      ['권장: PC의 Chrome, Microsoft Edge 최신 버전 (Windows 10, 11, macOS)', '모든 기능이 동작합니다. 폴더 창이 프로젝트가 있는 폴더에서 열리고, 고친 프로젝트를 원래 프로젝트 옆에 바로 저장하며 마스크 폴더도 함께 복사합니다. Windows에서는 Chrome 158과 Edge 158로, macOS에서는 Chrome 계열 브라우저로 확인했습니다.'],
-      ['네이버 웨일, Opera 등 Chrome 기반 브라우저', '대부분 같은 기능을 쓸 수 있지만 따로 확인하지는 않았습니다. Brave는 폴더 접근 기능이 기본으로 꺼져 있어 내려받기로만 저장됩니다.'],
-      ['Safari, Firefox', '찾기와 고치기는 되지만 폴더 창이 프로젝트 위치에서 열리지 않고, 폴더를 고를 때 "업로드" 확인이 나올 수 있습니다(파일은 올라가지 않습니다). 저장은 내려받기로만 되므로 받은 파일을 원래 프로젝트 폴더로 옮기고, 마스크 폴더가 있으면 이름을 맞춰 복사해야 합니다.'],
+      ['권장: PC의 Chrome, Microsoft Edge 최신 버전 (Windows 10, 11, macOS)', '모든 기능이 동작합니다. 폴더 창이 프로젝트가 있는 폴더에서 바로 열립니다. Windows에서는 Chrome 158과 Edge 158로, macOS에서는 Chrome 계열 브라우저로 확인했습니다.'],
+      ['네이버 웨일, Opera 등 Chrome 기반 브라우저', '대부분 같은 기능을 쓸 수 있지만 따로 확인하지는 않았습니다. Brave는 폴더 접근 기능이 기본으로 꺼져 있어 폴더 창이 프로젝트 위치에서 열리지 않습니다.'],
+      ['Safari, Firefox', '찾기와 고치기는 되지만 폴더 창이 프로젝트 위치에서 열리지 않고, 폴더를 고를 때 "업로드" 확인이 나올 수 있습니다(파일은 올라가지 않습니다).'],
       ['휴대폰, 태블릿', '폴더를 고를 수 없어 쓸 수 없습니다.'],
       ['브라우저가 열어 주지 않는 폴더', '바탕 화면, 문서, 다운로드 폴더 자체와 C:\\ 같은 내장 드라이브 전체, macOS 시스템 폴더는 고를 수 없습니다. 그 안의 프로젝트 폴더를 골라 주세요. NAS와 네트워크 드라이브(Z:\\, \\\\서버\\공유, /Volumes/…)는 고를 수 있습니다.'],
     ],
@@ -46,8 +46,6 @@ const T = {
     rootConfirm: onWindows ? '프로젝트에 남아 있던 예전 PC의 경로입니다. 이 PC에서도 같은 경로인지 확인해 주세요. 탐색기 주소 칸에 붙여 넣어 폴더가 열리면 맞는 경로입니다.' : '프로젝트에 남아 있던 예전 PC의 경로입니다. 이 Mac에서도 같은 경로인지 확인해 주세요. Finder에서 Shift+Command+G를 누르고 붙여 넣어 폴더가 열리면 맞는 경로입니다.',
     confirmPath: '이 경로가 맞습니다',
     removeRoot: '이 폴더 빼기',
-    writeFail: '이 폴더에는 쓸 수 없어서(읽기 전용이거나 권한 없음) 파일로 내려받았습니다.',
-    masksFail: (a, b) => `마스크 폴더는 복사하지 못했습니다. "${a}" 폴더를 같은 자리에 복사해 이름을 "${b}"로 바꿔 주세요.`,
     scanning: (n) => `폴더를 읽는 중입니다. 파일 ${n.toLocaleString()}개 확인`,
     scanned: (n, k) => `파일 ${n.toLocaleString()}개를 확인했습니다. 그중 관련 파일 ${k.toLocaleString()}개`,
     rootLabel: '이 폴더의 전체 경로',
@@ -59,10 +57,6 @@ const T = {
     rootUsing: (p) => `이 경로로 씁니다: ${p}`,
     rootOtherOs: (p) => onWindows ? `다른 PC(Mac)에서는 ${p} 였습니다. 이 PC에서 같은 폴더의 경로를 붙여 넣어 주세요.` : `다른 PC(Windows)에서는 ${p} 였습니다. Mac에서는 보통 /Volumes/공유 이름/… 형식입니다. Finder에서 폴더를 고르고 Option+Command+C로 복사해 붙여 넣어 주세요.`,
     goToPath: '경로 입력 칸으로 이동',
-    writing: '원래 프로젝트 옆에 저장하는 중입니다.',
-    copyingMasks: '마스크 폴더를 복사하는 중입니다.',
-    savedBeside: (n) => `원래 프로젝트와 같은 폴더에 "${n}"로 저장했습니다.`,
-    masksCopied: (n, c) => `마스크 폴더도 "${n}"로 복사했습니다(파일 ${c}개).`,
     downloaded: (n) => `"${n}"을 받았습니다. 원래 프로젝트가 있는 폴더로 옮겨 주세요.`,
     masksManual: (a, b) => `이 프로젝트에는 마스크 폴더 "${a}"가 있습니다. 같은 자리에서 이 폴더를 복사해 이름을 "${b}"로 바꿔 주세요. 그렇지 않으면 Premiere가 마스크 파일 누락을 묻습니다("찾기"로 원래 폴더를 골라도 됩니다).`,
     saveFail: '저장하지 못했습니다. 다시 눌러 주세요.',
@@ -87,7 +81,7 @@ const T = {
     copies: (n) => `같은 파일 ${n}개 중 가장 가까운 것`,
     proxy: '프록시',
     s4: '고친 프로젝트 저장',
-    s4hint: 'Chrome과 Edge에서는 원래 프로젝트 옆에 새 이름으로 바로 저장하고, 마스크 폴더(프로젝트이름 Masks)가 있으면 함께 복사합니다(폴더 쓰기 허용을 묻습니다). 원본은 덮어쓰지 않습니다. 다른 브라우저에서는 받은 파일을 원래 프로젝트 폴더로 옮겨 주세요.',
+    s4hint: '누르면 고친 프로젝트(이름.relinked.prproj)를 바로 내려받습니다. 원본은 바꾸지 않습니다. 원래 프로젝트 폴더로 옮겨 열면 됩니다. 마스크 폴더(프로젝트이름 Masks)가 있으면 복사해 새 이름에 맞춰 주세요.',
     save: '고친 프로젝트 저장',
     needRoot: (n) => `이 폴더의 전체 경로를 먼저 적거나 확인해 주세요: ${n}`,
     rootUnused: '이 폴더에서는 연결할 파일을 찾지 못했습니다. 경로를 적지 않아도 됩니다.',
@@ -119,13 +113,13 @@ const T = {
     suggestQ: (n) => `Search the folder that holds this project (${n})?`,
     suggestHintAuto: 'The browser\'s folder window opens at the project\'s folder. Press "Select Folder" (on a Mac, "Select") there to search it and its subfolders. The browser asking once whether the page may read the folder is normal.',
     suggestHintManual: 'This browser cannot open the folder window at the project\'s location. Go to the folder that holds the project file in the folder window and choose it.',
-    projectNotInFolder: ' The project file was not found in the chosen folder. Choose the folder that holds the project (or one above it) to save beside the original.',
-    browserNote: 'Some features are limited in this browser (the folder window does not open at the project, and saving is download only). Chrome or Edge on a computer is recommended.',
+    projectNotInFolder: ' The project file was not found in the chosen folder. Linking still works, but choosing the folder that holds the project (or one above it) also fixes the paths relative to the project.',
+    browserNote: 'In this browser the folder window does not open at the project, and choosing a folder may show an "upload" prompt. Chrome or Edge on a computer is recommended.',
     browserTitle: 'Browsers it works best in',
     browsers: [
-      ['Recommended: Chrome or Microsoft Edge, latest version, on a computer (Windows 10/11, macOS)', 'Everything works: the folder window opens at the project\'s folder, and the fixed project is saved beside the original with its masks folder copied. Checked with Chrome 158 and Edge 158 on Windows and a Chrome-based browser on macOS.'],
-      ['Other Chrome-based browsers (Naver Whale, Opera and so on)', 'Mostly the same, but not checked separately. Brave turns folder access off by default, so it saves by download only.'],
-      ['Safari, Firefox', 'Finding and fixing work, but the folder window does not open at the project, and choosing a folder shows an "upload" prompt (nothing is uploaded). Saving is download only: move the file into the original project folder, and copy and rename the masks folder if there is one.'],
+      ['Recommended: Chrome or Microsoft Edge, latest version, on a computer (Windows 10/11, macOS)', 'Everything works: the folder window opens right at the project\'s folder. Checked with Chrome 158 and Edge 158 on Windows and a Chrome-based browser on macOS.'],
+      ['Other Chrome-based browsers (Naver Whale, Opera and so on)', 'Mostly the same, but not checked separately. Brave turns folder access off by default, so the folder window does not open at the project.'],
+      ['Safari, Firefox', 'Finding and fixing work, but the folder window does not open at the project, and choosing a folder shows an "upload" prompt (nothing is uploaded).'],
       ['Phones and tablets', 'Not supported: folders cannot be chosen.'],
       ['Folders the browser will not open', 'The Desktop, Documents and Downloads folders themselves, a whole internal drive such as C:\\, and macOS system folders. Choose the project folder inside them. NAS and network drives (Z:\\, \\\\server\\share, /Volumes/…) can be chosen.'],
     ],
@@ -138,8 +132,6 @@ const T = {
     rootConfirm: onWindows ? 'This path comes from another PC and was saved in the project. Check that it is the same on this PC: paste it into the File Explorer address bar; if the folder opens, it is right.' : 'This path comes from another computer and was saved in the project. Check that it is the same on this Mac: in Finder press Shift+Command+G and paste it; if the folder opens, it is right.',
     confirmPath: 'This path is correct',
     removeRoot: 'Remove this folder',
-    writeFail: 'This folder cannot be written (read-only or no permission), so the file was downloaded instead.',
-    masksFail: (a, b) => `The masks folder could not be copied. Copy the folder "${a}" in the same place and rename the copy to "${b}".`,
     scanning: (n) => `Reading the folder. ${n.toLocaleString()} files checked`,
     scanned: (n, k) => `Checked ${n.toLocaleString()} files, ${k.toLocaleString()} of them relevant`,
     rootLabel: 'Full path of this folder',
@@ -151,10 +143,6 @@ const T = {
     rootUsing: (p) => `This path will be used: ${p}`,
     rootOtherOs: (p) => onWindows ? `On the other PC (Mac) it was ${p}. Paste the path of the same folder on this PC.` : `On the other PC (Windows) it was ${p}. On a Mac it is usually /Volumes/<share>/…. Select the folder in Finder, press Option+Command+C and paste.`,
     goToPath: 'Go to the path box',
-    writing: 'Saving beside the original project.',
-    copyingMasks: 'Copying the masks folder.',
-    savedBeside: (n) => `Saved as "${n}" in the folder of the original project.`,
-    masksCopied: (n, c) => `The masks folder was copied to "${n}" too (${c} files).`,
     downloaded: (n) => `Downloaded "${n}". Move it into the folder of the original project.`,
     masksManual: (a, b) => `This project has a masks folder "${a}". Copy it in the same place and rename the copy to "${b}". Otherwise Premiere reports missing mask files (you can also pick the original folder with "Locate").`,
     saveFail: 'Could not save. Please try again.',
@@ -179,7 +167,7 @@ const T = {
     copies: (n) => `Nearest of ${n} identical copies`,
     proxy: 'Proxy',
     s4: 'Save the fixed project',
-    s4hint: 'In Chrome and Edge the file is saved under a new name beside the original project, and a masks folder (project name + Masks) is copied too (the browser asks for write access). Nothing is overwritten. In other browsers, move the downloaded file into the original project folder.',
+    s4hint: 'The fixed project (name.relinked.prproj) downloads at once. The original is not changed. Move it into the original project folder and open it. If there is a masks folder (project name + Masks), copy it and rename it to match.',
     save: 'Save fixed project',
     needRoot: (n) => `Fill in or confirm the full path of this folder first: ${n}`,
     rootUnused: 'No files to link were found in this folder. Its path is not needed.',
@@ -616,34 +604,8 @@ function updateSave() {
   }
 }
 
-async function copyDir(from, to) {
-  let n = 0;
-  for await (const e of from.values()) {
-    if (e.kind === 'directory') n += await copyDir(e, await to.getDirectoryHandle(e.name, { create: true }));
-    else {
-      const w = await (await to.getFileHandle(e.name, { create: true })).createWritable();
-      await w.write(await e.getFile());
-      await w.close();
-      n++;
-    }
-  }
-  return n;
-}
-
-// A name that does not exist yet: never overwrite anything in the folder.
-async function freeName(dir, base) {
-  for (let i = 1; i < 100; i++) {
-    const name = i === 1 ? `${base}.relinked` : `${base}.relinked (${i})`;
-    let taken = false;
-    try { await dir.getFileHandle(`${name}.prproj`); taken = true; } catch { /* free */ }
-    if (!taken) {
-      try { await dir.getDirectoryHandle(`${name} Masks`); taken = true; } catch { /* free */ }
-    }
-    if (!taken) return name;
-  }
-  return `${base}.relinked ${Date.now()}`;
-}
-
+// Owner 2026-12-09: saving downloads the fixed project at once, in every
+// browser; no write access to the project folder is asked for.
 async function save() {
   const links = new Map();
   for (const [uid, r] of state.matches) {
@@ -657,22 +619,16 @@ async function save() {
   // A project this tool already made keeps one ".relinked", not two.
   const outBase = base.replace(/\.relinked(?: \(\d+\))?$/i, '') || base;
   const projDir = pf ? pf.segs.slice(0, -1).map(nkey).join('/') : null;
-  const masks = pf && state.masks.find((m) => m.root === pf.root && m.parentSegs.map(nkey).join('/') === projDir);
+  const masks = pf
+    ? state.masks.find((m) => m.root === pf.root && m.parentSegs.map(nkey).join('/') === projDir)
+    : state.masks[0];
   const st = $('#saveStatus');
   let msg = '';
   $('#save').disabled = true;
-  // Ask for write access first: the click's permission to prompt runs out
-  // after a few seconds, and compressing a large project can take longer.
-  let dir = pf && pf.dirHandle;
-  if (dir && dir.requestPermission) {
-    const perm = await dir.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
-    if (perm !== 'granted') dir = null;
-  } else dir = null;
-  const res = applyLinks(state.xml, links, pf, ign);
-  const gz = await gzip(new TextEncoder().encode(res.xml));
-  const blob = new Blob([gz], { type: 'application/octet-stream' });
-  const summary = T.saved(res.changed, res.cleared, res.ignored);
-  const download = () => {
+  try {
+    const res = applyLinks(state.xml, links, pf, ign);
+    const gz = await gzip(new TextEncoder().encode(res.xml));
+    const blob = new Blob([gz], { type: 'application/octet-stream' });
     const name = `${outBase}.relinked.prproj`;
     const a = el('a');
     a.href = URL.createObjectURL(blob);
@@ -680,39 +636,8 @@ async function save() {
     document.body.append(a);
     a.click();
     a.remove();
-    return `${T.downloaded(name)}${masks ? ' ' + T.masksManual(`${base} Masks`, `${outBase}.relinked Masks`) : ''}`;
-  };
-  try {
-    // Preferred: write beside the original project and copy its Masks folder,
-    // so relative paths and Premiere's new masking stay intact.
-    let written = '';
-    if (dir) {
-      st.textContent = T.writing;
-      try {
-        const name = await freeName(dir, outBase);
-        const w = await (await dir.getFileHandle(`${name}.prproj`, { create: true })).createWritable();
-        await w.write(blob);
-        await w.close();
-        written = name;
-      } catch (e) {
-        // Read-only share, no permission, full disk: the file is still worth having.
-        msg = `${summary} ${T.writeFail} ${download()}`;
-      }
-    }
-    if (written) {
-      msg = `${summary} ${T.savedBeside(`${written}.prproj`)}`;
-      if (masks && masks.handle) {
-        st.textContent = T.copyingMasks;
-        try {
-          const copied = await copyDir(masks.handle, await dir.getDirectoryHandle(`${written} Masks`, { create: true }));
-          if (copied) msg += ' ' + T.masksCopied(`${written} Masks`, copied);
-        } catch (e) {
-          msg += ' ' + T.masksFail(`${base} Masks`, `${written} Masks`);
-        }
-      }
-    } else if (!msg) {
-      msg = `${summary} ${download()}`;
-    }
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    msg = `${T.saved(res.changed, res.cleared, res.ignored)} ${T.downloaded(name)}${masks ? ' ' + T.masksManual(`${base} Masks`, `${outBase}.relinked Masks`) : ''}`;
   } catch (e) {
     msg = T.saveFail;
   }
