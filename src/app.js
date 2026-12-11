@@ -9,176 +9,148 @@ document.documentElement.lang = lang;
 const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
 const onWindows = /win/i.test(platform);
 
+// Kept short (owner 2026-12-09: "텍스트가 너무 많아. 꼭 필요한 말만", "안심시키는 멘트는 적지 말자");
+// same wording as the lucamotive.com version (src/tools/premiere-media-relinker/copy.js).
 const T = {
   ko: {
     title: 'Premiere 미디어 다시 연결',
-    lead: '다른 PC(Mac, Windows)에서 만든 프로젝트를 열 때 미디어가 오프라인으로 나오면, 폴더에서 파일을 찾아 경로를 고친 사본을 만듭니다.',
-    privacy: '파일은 이 브라우저 안에서만 처리합니다. 프로젝트와 폴더 내용은 서버로 올라가지 않습니다.',
+    lead: '다른 PC에서 만든 프로젝트의 오프라인 미디어를 찾아 다시 연결합니다.',
+    privacy: '브라우저 안에서만 처리',
     s1: '프로젝트 파일 고르기',
-    s1hint: '오프라인으로 나오는 .prproj 파일을 골라 주세요. 원본은 바꾸지 않습니다.',
     pickProject: '프로젝트 파일 고르기',
-    projectInfo: (n, p) => `미디어 파일 ${n}개를 찾아야 합니다${p ? ` (프록시 ${p}개 포함)` : ''}.`,
+    projectInfo: (n, p) => `미디어 ${n}개${p ? `(프록시 ${p}개 포함)` : ''}`,
     notPremiere: 'Premiere 프로젝트 파일이 아닙니다.',
     readFail: '파일을 읽지 못했습니다.',
     s2: '찾을 폴더 고르기',
-    s2hint: '고른 폴더와 그 하위 폴더에서 같은 이름의 파일을 찾습니다. 미디어가 프로젝트 폴더 밖에 있으면 다른 폴더를 더 고를 수 있습니다. 브라우저가 "업로드" 확인을 물어도 파일은 올라가지 않습니다.',
-    addFolder: '다른 폴더 직접 고르기',
+    s2hint: '고른 폴더와 하위 폴더에서 같은 이름의 파일을 찾습니다.',
+    addFolder: '다른 폴더 고르기',
     useProjectFolder: '예, 이 폴더에서 찾기',
-    suggestQ: (n) => `이 프로젝트 파일(${n})이 있는 폴더에서 찾을까요?`,
-    suggestHintAuto: '누르면 브라우저의 폴더 창이 프로젝트가 있는 폴더에서 열립니다. 창에서 "폴더 선택"(Mac은 "선택")을 누르면 그 폴더와 하위 폴더에서 찾습니다. 브라우저가 폴더를 읽어도 되는지 한 번 묻는 것은 정상입니다.',
-    suggestHintManual: '이 브라우저는 폴더 창을 프로젝트 위치에서 열어 주지 못합니다. 폴더 창에서 프로젝트 파일이 있는 폴더로 이동해 골라 주세요.',
-    projectNotInFolder: ' 고른 폴더 안에서 프로젝트 파일을 찾지 못했습니다. 연결에는 문제가 없지만, 프로젝트가 들어 있는 폴더(또는 그 위 폴더)를 고르면 프로젝트 기준 상대 경로도 함께 맞춥니다.',
-    browserNote: '이 브라우저에서는 폴더 창이 프로젝트 위치에서 열리지 않고, 폴더를 고를 때 "업로드" 확인이 나올 수 있습니다. PC의 Chrome이나 Edge를 권장합니다.',
-    browserTitle: '잘 동작하는 브라우저',
-    browsers: [
-      ['권장: PC의 Chrome, Microsoft Edge 최신 버전 (Windows 10, 11, macOS)', '모든 기능이 동작합니다. 폴더 창이 프로젝트가 있는 폴더에서 바로 열립니다. Windows에서는 Chrome 158과 Edge 158로, macOS에서는 Chrome 계열 브라우저로 확인했습니다.'],
-      ['네이버 웨일, Opera 등 Chrome 기반 브라우저', '대부분 같은 기능을 쓸 수 있지만 따로 확인하지는 않았습니다. Brave는 폴더 접근 기능이 기본으로 꺼져 있어 폴더 창이 프로젝트 위치에서 열리지 않습니다.'],
-      ['Safari, Firefox', '찾기와 고치기는 되지만 폴더 창이 프로젝트 위치에서 열리지 않고, 폴더를 고를 때 "업로드" 확인이 나올 수 있습니다(파일은 올라가지 않습니다).'],
-      ['휴대폰, 태블릿', '폴더를 고를 수 없어 쓸 수 없습니다.'],
-      ['브라우저가 열어 주지 않는 폴더', '바탕 화면, 문서, 다운로드 폴더 자체와 C:\\ 같은 내장 드라이브 전체, macOS 시스템 폴더는 고를 수 없습니다. 그 안의 프로젝트 폴더를 골라 주세요. NAS와 네트워크 드라이브(Z:\\, \\\\서버\\공유, /Volumes/…)는 고를 수 있습니다.'],
-    ],
+    suggestQ: (n) => `프로젝트(${n})가 있는 폴더에서 찾을까요?`,
+    suggestHintAuto: onWindows ? '폴더 창이 프로젝트 위치에서 열립니다. "폴더 선택"을 눌러 주세요.' : '폴더 창이 프로젝트 위치에서 열립니다. "선택"을 눌러 주세요.',
+    suggestHintManual: '폴더 창에서 프로젝트가 있는 폴더를 골라 주세요.',
+    browserNote: '이 브라우저에서는 일부 기능이 제한됩니다. PC의 Chrome이나 Edge를 권장합니다.',
+    browsers: '권장 브라우저: PC의 Chrome, Edge 최신 버전',
     addFolder2: '다른 폴더에서 더 찾기',
-    pickerHint: '바탕 화면, 문서, 다운로드 폴더 자체와 C:\\ 같은 내장 드라이브 전체는 브라우저가 열지 못합니다("이 폴더를 열 수 없음"). 그 안의 폴더를 골라 주세요.',
+    pickerHint: '바탕 화면, 문서, 다운로드 폴더 자체와 C:\\ 전체는 고를 수 없습니다. 그 안의 폴더를 골라 주세요.',
     scanFail: (e) => `폴더를 읽지 못했습니다. 다시 골라 주세요. (${e})`,
-    scanSkipped: (n, ex) => `. 읽을 권한이 없는 폴더 ${n.toLocaleString()}개는 건너뛰었습니다(${ex}).`,
+    scanSkipped: (n, ex) => ` 권한이 없는 폴더 ${n.toLocaleString()}개는 건너뛰었습니다(${ex}).`,
     driveName: '드라이브 전체',
-    driveLabel: '이 드라이브의 경로 (예: E:\\ 또는 \\\\서버\\공유)',
-    rootConfirm: onWindows ? '프로젝트에 남아 있던 예전 PC의 경로입니다. 이 PC에서도 같은 경로인지 확인해 주세요. 탐색기 주소 칸에 붙여 넣어 폴더가 열리면 맞는 경로입니다.' : '프로젝트에 남아 있던 예전 PC의 경로입니다. 이 Mac에서도 같은 경로인지 확인해 주세요. Finder에서 Shift+Command+G를 누르고 붙여 넣어 폴더가 열리면 맞는 경로입니다.',
+    driveLabel: '이 드라이브의 경로 (예: E:\\)',
+    rootConfirm: onWindows ? '예전 PC에 저장된 경로입니다. 이 PC에서도 맞는지 확인해 주세요.' : '예전 PC에 저장된 경로입니다. 이 Mac에서도 맞는지 확인해 주세요.',
     confirmPath: '이 경로가 맞습니다',
     removeRoot: '이 폴더 빼기',
     scanning: (n) => `폴더를 읽는 중입니다. 파일 ${n.toLocaleString()}개 확인`,
-    scanned: (n, k) => `파일 ${n.toLocaleString()}개를 확인했습니다. 그중 관련 파일 ${k.toLocaleString()}개`,
-    rootLabel: '이 폴더의 전체 경로',
+    scanned: (n, k) => `파일 ${n.toLocaleString()}개 중 관련 파일 ${k.toLocaleString()}개를 찾았습니다.`,
+    rootLabel: onWindows ? '이 PC에서 이 폴더의 경로' : '이 Mac에서 이 폴더의 경로',
     rootHint: onWindows
-      ? '탐색기에서 폴더를 Shift+오른쪽 클릭한 뒤 "경로로 복사"로 복사해 붙여 넣을 수 있습니다.'
-      : 'Finder에서 폴더를 고른 뒤 Option+Command+C로 경로를 복사해 붙여 넣을 수 있습니다.',
-    rootGuess: '프로젝트에 남은 경로로 추정했습니다. 이 PC에서의 경로와 다르면 고쳐 주세요.',
-    rootNoGuess: '경로를 추정하지 못했습니다. 이 PC에서의 전체 경로를 붙여 넣어 주세요.',
+      ? '탐색기에서 폴더를 Shift+오른쪽 클릭하고 "경로로 복사"를 눌러 붙여 넣어 주세요.'
+      : 'Finder에서 폴더를 고르고 Option+Command+C로 복사해 붙여 넣어 주세요.',
     rootUsing: (p) => `이 경로로 씁니다: ${p}`,
-    rootOtherOs: (p) => onWindows ? `다른 PC(Mac)에서는 ${p} 였습니다. 이 PC에서 같은 폴더의 경로를 붙여 넣어 주세요.` : `다른 PC(Windows)에서는 ${p} 였습니다. Mac에서는 보통 /Volumes/공유 이름/… 형식입니다. Finder에서 폴더를 고르고 Option+Command+C로 복사해 붙여 넣어 주세요.`,
-    goToPath: '경로 입력 칸으로 이동',
-    downloaded: (n) => `"${n}"을 받았습니다. 원래 프로젝트가 있는 폴더로 옮겨 주세요.`,
-    masksManual: (a, b) => `이 프로젝트에는 마스크 폴더 "${a}"가 있습니다. 같은 자리에서 이 폴더를 복사해 이름을 "${b}"로 바꿔 주세요. 그렇지 않으면 Premiere가 마스크 파일 누락을 묻습니다("찾기"로 원래 폴더를 골라도 됩니다).`,
+    goToPath: '경로 칸으로 이동',
+    downloaded: (n) => `"${n}"을 받았습니다. 원래 프로젝트 폴더로 옮겨 주세요.`,
+    masksManual: (a, b) => `마스크 폴더 "${a}"도 복사해 이름을 "${b}"로 바꿔 주세요.`,
     saveFail: '저장하지 못했습니다. 다시 눌러 주세요.',
-    rootBad: (n) => `경로의 마지막 폴더 이름이 "${n}"이어야 합니다.`,
-    rootStyle: onWindows ? '이 PC는 Windows입니다. C:\\… 나 \\\\서버\\… 형식인지 확인해 주세요.' : '이 PC는 Mac입니다. /Volumes/… 처럼 /로 시작하는 경로인지 확인해 주세요.',
-    other: '다른 추정',
+    rootBad: (n) => `경로 끝의 폴더 이름이 "${n}"이어야 합니다.`,
+    rootStyle: onWindows ? 'Windows 경로(C:\\… 또는 \\\\서버\\…)를 넣어 주세요.' : 'Mac 경로(/로 시작)를 넣어 주세요.',
+    other: '다른 후보',
     s3: '찾은 결과 확인',
     linked: '연결됨', choose: '골라야 함', missing: '못 찾음',
     chooseTitle: '같은 이름의 파일이 여러 개 있습니다',
-    chooseHint: '어느 파일을 쓸지 골라 주세요. 고르지 않으면 그 미디어는 그대로 둡니다.',
+    chooseHint: '쓸 파일을 골라 주세요.',
     chooseNone: '고르지 않음',
-    ignoreOpt: '무시 (Premiere가 묻지 않게 오프라인으로 두기)',
+    ignoreOpt: '무시 (오프라인으로 두기)',
     ignore: '무시',
     ignoreAll: '모두 무시',
     ignoreNone: '모두 해제',
     ignored: '무시',
-    ignoreHint: '이제 쓰지 않거나 지운 파일은 "무시"를 고르면 Premiere가 열 때 다시 묻지 않습니다. 오프라인 표시만 넣고 경로와 편집은 그대로 둡니다. 나중에 Premiere에서 직접 다시 연결할 수 있습니다.',
     missingTitle: '찾지 못한 파일',
-    missingHint: '다른 폴더에 있다면 그 폴더를 더 골라 주세요. 못 찾은 파일만 다시 찾습니다.',
+    missingHint: '다른 폴더에 있다면 그 폴더를 더 골라 주세요. 쓰지 않는 파일은 무시하면 Premiere가 다시 묻지 않습니다.',
     linkedTitle: '연결된 파일 보기',
-    renamed: '이름이 바뀐 사본에서 원래 파일을 찾음',
+    renamed: '이름이 바뀐 사본에서 찾음',
     copies: (n) => `같은 파일 ${n}개 중 가장 가까운 것`,
     proxy: '프록시',
     s4: '고친 프로젝트 저장',
-    s4hint: '누르면 고친 프로젝트(이름.relinked.prproj)를 바로 내려받습니다. 원본은 바꾸지 않습니다. 원래 프로젝트 폴더로 옮겨 열면 됩니다. 마스크 폴더(프로젝트이름 Masks)가 있으면 복사해 새 이름에 맞춰 주세요.',
+    s4hint: '고친 프로젝트를 새 이름으로 바로 내려받습니다.',
     save: '고친 프로젝트 저장',
-    needRoot: (n) => `이 폴더의 전체 경로를 먼저 적거나 확인해 주세요: ${n}`,
-    rootUnused: '이 폴더에서는 연결할 파일을 찾지 못했습니다. 경로를 적지 않아도 됩니다.',
-    saved: (n, c, g) => `${n}개 미디어의 경로를 고쳤습니다${c ? `. 오프라인 표시 ${c}개를 지웠습니다` : ''}${g ? `. ${g}개는 무시해 오프라인으로 두었습니다` : ''}.`,
-    howTitle: '어떻게 찾나요',
+    needRoot: (n) => `폴더 경로를 먼저 넣어 주세요: ${n}`,
+    rootUnused: '연결할 파일이 없어 경로가 필요 없습니다.',
+    saved: (n, c, g) => `미디어 ${n}개를 다시 연결했습니다.${c ? ` 오프라인 표시 ${c}개를 지웠습니다.` : ''}${g ? ` ${g}개는 무시했습니다.` : ''}`,
+    howTitle: '어떻게 찾나요?',
     how: [
-      '프로젝트에는 미디어마다 지금 경로, 실제로 쓰던 경로, 상대 경로, 예전 PC들의 경로가 함께 저장됩니다. Mac과 Windows는 드라이브 이름, 경로 구분자(/와 \\), 한글 글자 저장 방식(NFC와 NFD)이 달라서, 파일이 같은 폴더에 있어도 Premiere가 못 찾는 경우가 많습니다.',
-      '이 도구는 고른 폴더에서 같은 이름의 파일을 찾고, 상위 폴더 이름이 몇 단계나 맞는지로 고릅니다. 지금 경로가 예전 PC의 경로보다 우선합니다. 크기가 같은 사본이 여러 곳에 있으면 프로젝트에서 가장 가까운 것을 씁니다.',
-      '프록시는 이름이 겹치는 경우가 많아서, 원본을 찾은 폴더 옆의 Proxies 폴더를 먼저 봅니다. 확장자만 다른 프록시(.mp4와 .mov)도 찾습니다.',
-      'Windows에서 프로젝트를 모을 때 생기는 "a.MP4.mp4", "a.MOV_001.mov" 같은 이름은 원래 이름("a.MP4")으로도 찾습니다.',
-      '경로는 이 PC가 알려 준 글자 그대로 적고, 다시 연결한 미디어의 오프라인 표시를 지웁니다. 원본 프로젝트는 바꾸지 않습니다.',
+      'Mac과 Windows는 드라이브 이름, 경로 구분자, 한글 저장 방식이 달라서 같은 폴더에 있어도 Premiere가 못 찾는 경우가 많습니다.',
+      '같은 이름의 파일 중 상위 폴더 이름이 가장 많이 맞는 것을 고릅니다. 프록시는 원본 옆의 Proxies 폴더를 먼저 봅니다.',
+      '다시 연결한 미디어의 오프라인 표시를 지웁니다. 원본 프로젝트 파일은 그대로 두고 고친 사본을 내려받습니다.',
     ],
-    footer: 'Adobe와 관계없는 비공식 도구입니다.',
+    footer: 'Adobe 비공식 도구입니다.',
   },
   en: {
     title: 'Premiere Media Relinker',
-    lead: 'When a project made on another PC (Mac or Windows) opens with offline media, find the files in your folders and save a copy with fixed paths.',
-    privacy: 'Everything happens in this browser. The project and folder contents are not uploaded.',
-    s1: 'Choose the project',
-    s1hint: 'Choose the .prproj that opens with offline media. The original is not changed.',
+    lead: 'Finds and relinks offline media in projects made on another computer.',
+    privacy: 'Processed in your browser only',
+    s1: 'Choose project file',
     pickProject: 'Choose project file',
-    projectInfo: (n, p) => `${n} media files to find${p ? ` (${p} proxies)` : ''}.`,
+    projectInfo: (n, p) => `${n} media files${p ? ` (${p} proxies)` : ''}`,
     notPremiere: 'This is not a Premiere project file.',
     readFail: 'Could not read the file.',
     s2: 'Choose folders to search',
-    s2hint: 'Files with the same names are searched in the chosen folder and its subfolders. If media sit outside the project folder, add more folders. If the browser asks to "upload", nothing is uploaded.',
+    s2hint: 'Files with the same names are searched in the folder and its subfolders.',
     addFolder: 'Choose another folder',
     useProjectFolder: 'Yes, search this folder',
     suggestQ: (n) => `Search the folder that holds this project (${n})?`,
-    suggestHintAuto: 'The browser\'s folder window opens at the project\'s folder. Press "Select Folder" (on a Mac, "Select") there to search it and its subfolders. The browser asking once whether the page may read the folder is normal.',
-    suggestHintManual: 'This browser cannot open the folder window at the project\'s location. Go to the folder that holds the project file in the folder window and choose it.',
-    projectNotInFolder: ' The project file was not found in the chosen folder. Linking still works, but choosing the folder that holds the project (or one above it) also fixes the paths relative to the project.',
-    browserNote: 'In this browser the folder window does not open at the project, and choosing a folder may show an "upload" prompt. Chrome or Edge on a computer is recommended.',
-    browserTitle: 'Browsers it works best in',
-    browsers: [
-      ['Recommended: Chrome or Microsoft Edge, latest version, on a computer (Windows 10/11, macOS)', 'Everything works: the folder window opens right at the project\'s folder. Checked with Chrome 158 and Edge 158 on Windows and a Chrome-based browser on macOS.'],
-      ['Other Chrome-based browsers (Naver Whale, Opera and so on)', 'Mostly the same, but not checked separately. Brave turns folder access off by default, so the folder window does not open at the project.'],
-      ['Safari, Firefox', 'Finding and fixing work, but the folder window does not open at the project, and choosing a folder shows an "upload" prompt (nothing is uploaded).'],
-      ['Phones and tablets', 'Not supported: folders cannot be chosen.'],
-      ['Folders the browser will not open', 'The Desktop, Documents and Downloads folders themselves, a whole internal drive such as C:\\, and macOS system folders. Choose the project folder inside them. NAS and network drives (Z:\\, \\\\server\\share, /Volumes/…) can be chosen.'],
-    ],
+    suggestHintAuto: onWindows ? 'The folder window opens at the project. Press "Select Folder".' : 'The folder window opens at the project. Press "Select".',
+    suggestHintManual: 'In the folder window, choose the folder that holds the project.',
+    browserNote: 'Some features are limited in this browser. Chrome or Edge on a computer is recommended.',
+    browsers: 'Recommended: Chrome or Edge, latest version, on a computer',
     addFolder2: 'Search another folder',
-    pickerHint: 'The browser cannot open the Desktop, Documents or Downloads folder itself, or a whole internal drive such as C:\\ ("Can\'t open this folder"). Choose a folder inside it.',
+    pickerHint: 'The Desktop, Documents and Downloads folders themselves and all of C:\\ can\'t be chosen. Choose a folder inside them.',
     scanFail: (e) => `Could not read the folder. Please choose it again. (${e})`,
-    scanSkipped: (n, ex) => `. Skipped ${n.toLocaleString()} folders without read permission (${ex}).`,
+    scanSkipped: (n, ex) => ` Skipped ${n.toLocaleString()} folders without permission (${ex}).`,
     driveName: 'Whole drive',
-    driveLabel: 'Path of this drive (for example E:\\ or \\\\server\\share)',
-    rootConfirm: onWindows ? 'This path comes from another PC and was saved in the project. Check that it is the same on this PC: paste it into the File Explorer address bar; if the folder opens, it is right.' : 'This path comes from another computer and was saved in the project. Check that it is the same on this Mac: in Finder press Shift+Command+G and paste it; if the folder opens, it is right.',
+    driveLabel: 'Path of this drive (for example E:\\)',
+    rootConfirm: onWindows ? 'This path was saved on the old computer. Check that it is right on this PC.' : 'This path was saved on the old computer. Check that it is right on this Mac.',
     confirmPath: 'This path is correct',
     removeRoot: 'Remove this folder',
     scanning: (n) => `Reading the folder. ${n.toLocaleString()} files checked`,
-    scanned: (n, k) => `Checked ${n.toLocaleString()} files, ${k.toLocaleString()} of them relevant`,
-    rootLabel: 'Full path of this folder',
+    scanned: (n, k) => `Found ${k.toLocaleString()} relevant files among ${n.toLocaleString()}.`,
+    rootLabel: onWindows ? 'Path of this folder on this PC' : 'Path of this folder on this Mac',
     rootHint: onWindows
-      ? 'In File Explorer, Shift+right-click the folder and choose "Copy as path".'
-      : 'In Finder, select the folder and press Option+Command+C to copy its path.',
-    rootGuess: 'Guessed from paths saved in the project. Fix it if it differs on this PC.',
-    rootNoGuess: 'Could not guess the path. Paste the full path on this PC.',
+      ? 'In File Explorer, Shift+right-click the folder, choose "Copy as path" and paste it here.'
+      : 'In Finder, select the folder, press Option+Command+C and paste it here.',
     rootUsing: (p) => `This path will be used: ${p}`,
-    rootOtherOs: (p) => onWindows ? `On the other PC (Mac) it was ${p}. Paste the path of the same folder on this PC.` : `On the other PC (Windows) it was ${p}. On a Mac it is usually /Volumes/<share>/…. Select the folder in Finder, press Option+Command+C and paste.`,
     goToPath: 'Go to the path box',
-    downloaded: (n) => `Downloaded "${n}". Move it into the folder of the original project.`,
-    masksManual: (a, b) => `This project has a masks folder "${a}". Copy it in the same place and rename the copy to "${b}". Otherwise Premiere reports missing mask files (you can also pick the original folder with "Locate").`,
+    downloaded: (n) => `Downloaded "${n}". Move it into the original project folder.`,
+    masksManual: (a, b) => `Also copy the masks folder "${a}" and rename the copy to "${b}".`,
     saveFail: 'Could not save. Please try again.',
     rootBad: (n) => `The last folder in the path must be "${n}".`,
-    rootStyle: onWindows ? 'This PC runs Windows. Check the path looks like C:\\… or \\\\server\\….' : 'This PC is a Mac. Check the path starts with / such as /Volumes/….',
-    other: 'Other guesses',
+    rootStyle: onWindows ? 'Enter a Windows path (C:\\… or \\\\server\\…).' : 'Enter a Mac path (starting with /).',
+    other: 'Other options',
     s3: 'Check the results',
     linked: 'Linked', choose: 'Choose', missing: 'Not found',
     chooseTitle: 'Several files share these names',
-    chooseHint: 'Choose the file to use. Items left unchosen stay as they are.',
+    chooseHint: 'Choose the file to use.',
     chooseNone: 'Leave as is',
-    ignoreOpt: 'Ignore (keep offline so Premiere does not ask)',
+    ignoreOpt: 'Ignore (keep offline)',
     ignore: 'Ignore',
     ignoreAll: 'Ignore all',
     ignoreNone: 'Clear all',
     ignored: 'Ignored',
-    ignoreHint: 'For files you no longer use or have deleted, choose "Ignore" and Premiere will not ask for them when the project opens. Only the offline mark is added; paths and edits stay. You can still relink them in Premiere later.',
     missingTitle: 'Files not found',
-    missingHint: 'If they are in another folder, add that folder. Only the missing files are searched again.',
+    missingHint: 'If they are in another folder, add it. Ignore files you no longer use and Premiere won\'t ask for them again.',
     linkedTitle: 'Show linked files',
-    renamed: 'Found the original of a renamed copy',
+    renamed: 'Found via a renamed copy',
     copies: (n) => `Nearest of ${n} identical copies`,
     proxy: 'Proxy',
-    s4: 'Save the fixed project',
-    s4hint: 'The fixed project (name.relinked.prproj) downloads at once. The original is not changed. Move it into the original project folder and open it. If there is a masks folder (project name + Masks), copy it and rename it to match.',
+    s4: 'Save fixed project',
+    s4hint: 'The fixed project downloads right away under a new name.',
     save: 'Save fixed project',
-    needRoot: (n) => `Fill in or confirm the full path of this folder first: ${n}`,
-    rootUnused: 'No files to link were found in this folder. Its path is not needed.',
-    saved: (n, c, g) => `Fixed the paths of ${n} media files${c ? `, cleared ${c} offline marks` : ''}${g ? `, left ${g} ignored files offline` : ''}.`,
-    howTitle: 'How it works',
+    needRoot: (n) => `Enter the folder path first: ${n}`,
+    rootUnused: 'No files to link here, so no path is needed.',
+    saved: (n, c, g) => `Relinked ${n} media files.${c ? ` Cleared ${c} offline marks.` : ''}${g ? ` Ignored ${g}.` : ''}`,
+    howTitle: 'How does it find files?',
     how: [
-      'A project stores several paths for each media file: the current one, the one actually used, a relative one and the paths on earlier PCs. Mac and Windows differ in drive names, separators (/ and \\) and how Korean and other accented names are stored (NFC and NFD), so Premiere often misses files that sit in the same folders.',
-      'This tool finds files with the same name in the folders you choose and ranks them by how many parent folder names match. The current path outranks old PCs. When identical copies sit in several places, the one nearest the project is used.',
-      'Proxies often share names, so the Proxies folder beside the found original is checked first. Proxies with another extension (.mp4 and .mov) are found too.',
-      'Names like "a.MP4.mp4" or "a.MOV_001.mov" that Windows project collecting produces are also matched to the original name ("a.MP4").',
-      'Paths are written exactly as this PC reports them, and offline marks of relinked media are cleared. The original project is not changed.',
+      'Mac and Windows differ in drive names, path separators and how accented names are stored, so Premiere often misses files even in the same folders.',
+      'Among files with the same name, the one whose parent folder names match best is chosen. For proxies, the Proxies folder beside the original is checked first.',
+      'Offline marks of relinked media are cleared. The original project file stays as it is; you download a fixed copy.',
     ],
     footer: 'Unofficial tool, not affiliated with Adobe.',
   },
@@ -209,11 +181,7 @@ function fillText() {
     if (typeof v === 'string') e.textContent = v;
   }
   $('#how').replaceChildren(...T.how.map((p) => el('p', null, p)));
-  $('#browsers').replaceChildren(...T.browsers.map(([h, t]) => {
-    const li = el('li');
-    li.append(el('strong', null, h), el('span', null, ` ${t}`));
-    return li;
-  }));
+  $('#browsers').textContent = T.browsers;
 }
 
 async function gunzip(bytes) {
@@ -368,8 +336,7 @@ function afterScan(scan) {
   const sk = scan.skipped || [];
   $('#suggestBox').hidden = true;
   $('#scanStatus').textContent = T.scanned(scan.seen, scan.found.length)
-    + (sk.length ? T.scanSkipped(sk.length, sk.slice(0, 3).join(', ') + (sk.length > 3 ? ', …' : '')) : '')
-    + (projectLocation() ? '' : T.projectNotInFolder);
+    + (sk.length ? T.scanSkipped(sk.length, sk.slice(0, 3).join(', ') + (sk.length > 3 ? ', …' : '')) : '');
   rematch();
   for (const r of state.roots) {
     r.guesses = guessRootPaths(state.project, state.matches, r.id, r.name);
@@ -403,7 +370,7 @@ function effectiveRoot(r) {
 
 function rootProblem(r) {
   const p = effectiveRoot(r);
-  if (!p) return T.rootNoGuess;
+  if (!p) return T.rootHint; // nothing guessed: the one line says how to copy the path
   if (!r.drive && nkey(splitPath(p).pop() || '') !== nkey(r.name)) return T.rootBad(r.name);
   if ((pathStyle(p) === 'win') !== onWindows) return T.rootStyle;
   // A path guessed from the project belongs to another PC (drive letters
@@ -445,16 +412,13 @@ function renderRoots() {
       }
       const p = rootProblem(r);
       const eff = effectiveRoot(r);
-      note.textContent = p || (eff && eff !== r.abs.trim() ? T.rootUsing(eff) : (r.guessed ? T.rootGuess : ''));
+      note.textContent = p || (eff && eff !== r.abs.trim() ? T.rootUsing(eff) : '');
       note.className = p ? 'note warn' : 'note';
       updateSave();
     };
     input.addEventListener('input', () => { r.guessed = false; sync(); });
     label.append(input);
     li.append(label, note, ok);
-    const otherOs = r.guesses.find((g) => (g.style === 'win') !== onWindows);
-    if (otherOs && !r.guesses.some((g) => (g.style === 'win') === onWindows)) li.append(el('p', 'hint', T.rootOtherOs(otherOs.path)));
-    li.append(el('p', 'hint', T.rootHint));
     li.dataset.root = r.id;
     input.dataset.root = r.id;
     // Only paths this OS can use: a Mac path is no help on Windows.

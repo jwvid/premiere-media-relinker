@@ -24,7 +24,6 @@
   <ol class="steps">
     <li class="step" id="step1">
       <h2><span class="num">1</span><span data-t="s1"></span></h2>
-      <p class="hint" data-t="s1hint"></p>
       <button type="button" class="btn" id="pickProject" data-t="pickProject"></button>
       <input id="projectInput" type="file" accept=".prproj" hidden>
       <p class="status" id="projectStatus" aria-live="polite"></p>
@@ -59,7 +58,6 @@
         <h3 data-t="missingTitle"></h3>
         <p class="hint" data-t="missingHint"></p>
         <button type="button" class="btn ghost" id="addFolder2" data-t="addFolder2"></button>
-        <p class="hint" data-t="ignoreHint"></p>
         <div class="row-actions"><button type="button" class="chip" id="ignoreAll" data-t="ignoreAll"></button><button type="button" class="chip" id="ignoreNone" data-t="ignoreNone"></button></div>
         <ul class="items" id="missingList"></ul>
       </section>
@@ -80,9 +78,8 @@
   <section class="info">
     <h2 data-t="howTitle"></h2>
     <div id="how"></div>
-    <h2 data-t="browserTitle"></h2>
-    <ul class="browsers" id="browsers"></ul>
   </section>
+  <p class="browsers" id="browsers"></p>
   <footer><span data-t="footer"></span></footer>
 </main>
 <script type="module" src="src/app.js"></script>
